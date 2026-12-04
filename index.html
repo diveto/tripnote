@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="TripNote">
   <meta name="mobile-web-app-capable" content="yes">
   <link id="pwa-favicon" rel="icon" type="image/png" href="./icons/icon-192.png">
-  <link id="pwa-apple-icon" rel="apple-touch-icon" href="./icons/icon-512.png">
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link id="pwa-manifest" rel="manifest" href="./manifest.json">
   <title>TripNote 여행 플래너</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -1210,7 +1210,7 @@ function setupAppIconsAndManifest() {
     applyIcons(fallbackSvg);
     registerDynamicPwaManifest(fallbackSvg);
   };
-  probe.src = './travel_icon_512.webp';
+  probe.src = './icons/icon-512.png';
 }
 
 function registerDynamicPwaManifest(iconSrc) {
