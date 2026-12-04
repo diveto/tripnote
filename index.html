@@ -376,7 +376,7 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
   <div id="screen-home" class="screen active">
     <div class="home-header">
       <div class="brand-wrap">
-        <img id="header-app-icon" class="brand-app-icon" src="./travel_icon_512.webp" alt="TripNote">
+        <img id="header-app-icon" class="brand-app-icon" src="./icons/icon-512.png" alt="TripNote">
         <div class="brand-logo">TripNote <span>내 여행 수첩</span></div>
       </div>
       <div class="home-actions">
@@ -388,7 +388,7 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
     <div class="home-content">
       <div id="pwa-install-banner" class="pwa-install-banner">
         <div class="pwa-install-left">
-          <img id="banner-app-icon" src="./travel_icon_512.webp" alt="앱 아이콘">
+          <img id="banner-app-icon" src="./icons/icon-512.png" alt="앱 아이콘">
           <div class="pwa-install-text">
             <h4>TripNote 앱으로 홈 화면에 설치</h4>
             <p id="pwa-install-desc">오프라인 비행기 모드에서도 일정·지도·가계부 바로 열기</p>
@@ -1148,7 +1148,7 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 <script>
 /* ================= PWA Icon, Manifest & Offline Service Worker Setup ================= */
 let deferredPwaPrompt = null;
-let resolvedPwaIconUrl = './travel_icon_512.webp';
+let resolvedPwaIconUrl = './icons/icon-512.png';
 
 function buildFallbackTravelIconSvgDataUrl() {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -1202,8 +1202,8 @@ function setupAppIconsAndManifest() {
       applyIcons(pngDataUrl);
       registerDynamicPwaManifest(pngDataUrl);
     } catch (e) {
-      applyIcons('./travel_icon_512.webp');
-      registerDynamicPwaManifest(new URL('./travel_icon_512.webp', window.location.href).href);
+      applyIcons('./icons/icon-512.png');
+      registerDynamicPwaManifest(new URL('./icons/icon-512.png', window.location.href).href);
     }
   };
   probe.onerror = () => {
