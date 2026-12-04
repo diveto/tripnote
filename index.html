@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="TripNote">
   <meta name="mobile-web-app-capable" content="yes">
-  <link id="pwa-favicon" rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-  <link id="pwa-apple-icon" rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link id="pwa-favicon" rel="icon" type="image/png" href="./icon-192.png">
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="./icon-512.png">
   <link id="pwa-manifest" rel="manifest" href="./manifest.json">
   <title>TripNote 여행 플래너</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -376,7 +376,7 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
   <div id="screen-home" class="screen active">
     <div class="home-header">
       <div class="brand-wrap">
-        <img id="header-app-icon" class="brand-app-icon" src="./icons/icon-192.png" alt="TripNote">
+        <img id="header-app-icon" class="brand-app-icon" src="./travel_icon_512.webp" alt="TripNote">
         <div class="brand-logo">TripNote <span>내 여행 수첩</span></div>
       </div>
       <div class="home-actions">
@@ -388,7 +388,7 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
     <div class="home-content">
       <div id="pwa-install-banner" class="pwa-install-banner">
         <div class="pwa-install-left">
-          <img id="banner-app-icon" src="./icons/icon-192.png" alt="앱 아이콘">
+          <img id="banner-app-icon" src="./travel_icon_512.webp" alt="앱 아이콘">
           <div class="pwa-install-text">
             <h4>TripNote 앱으로 홈 화면에 설치</h4>
             <p id="pwa-install-desc">오프라인 비행기 모드에서도 일정·지도·가계부 바로 열기</p>
@@ -1103,7 +1103,7 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
       <button class="modal-close" onclick="closeModal('modal-confirm')">✕</button>
     </div>
     <div class="modal-body">
-      <p id="confirm-modal-msg" style="font-size: 14px; color: var(--gray-800); line-height: 1.5;"></p>
+      <p id="confirm-modal-msg" style="font-size: 14px; color: var(--gray-800); line-height: 1.5; white-space: pre-line;"></p>
     </div>
     <div class="modal-foot">
       <button class="btn-full btn-sub" onclick="closeModal('modal-confirm')">취소</button>
@@ -1148,7 +1148,7 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 <script>
 /* ================= PWA Icon, Manifest & Offline Service Worker Setup ================= */
 let deferredPwaPrompt = null;
-let resolvedPwaIconUrl = './icons/icon-512.png';
+let resolvedPwaIconUrl = './travel_icon_512.webp';
 
 function buildFallbackTravelIconSvgDataUrl() {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -1172,15 +1172,70 @@ function buildFallbackTravelIconSvgDataUrl() {
 
 function setupAppIconsAndManifest() {
   const fallbackSvg = buildFallbackTravelIconSvgDataUrl();
-  ['header-app-icon', 'banner-app-icon'].forEach((id) => {
-    const imgEl = document.getElementById(id);
-    if (imgEl) {
-      imgEl.onerror = () => {
-        imgEl.onerror = null;
-        imgEl.src = fallbackSvg;
-      };
+  const applyIcons = (iconHref) => {
+    resolvedPwaIconUrl = iconHref;
+    const fav = document.getElementById('pwa-favicon');
+    const apple = document.getElementById('pwa-apple-icon');
+    const headerImg = document.getElementById('header-app-icon');
+    const bannerImg = document.getElementById('banner-app-icon');
+    if (fav) fav.href = iconHref;
+    if (apple) apple.href = iconHref;
+    if (headerImg) headerImg.src = iconHref;
+    if (bannerImg) bannerImg.src = iconHref;
+  };
+
+  if (window.location.protocol === 'content:' || window.location.protocol === 'file:') {
+    applyIcons(fallbackSvg);
+    return;
+  }
+
+  const probe = new Image();
+  probe.crossOrigin = 'anonymous';
+  probe.onload = () => {
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(probe, 0, 0, 512, 512);
+      const pngDataUrl = canvas.toDataURL('image/png');
+      applyIcons(pngDataUrl);
+      registerDynamicPwaManifest(pngDataUrl);
+    } catch (e) {
+      applyIcons('./travel_icon_512.webp');
+      registerDynamicPwaManifest(new URL('./travel_icon_512.webp', window.location.href).href);
     }
-  });
+  };
+  probe.onerror = () => {
+    applyIcons(fallbackSvg);
+    registerDynamicPwaManifest(fallbackSvg);
+  };
+  probe.src = './travel_icon_512.webp';
+}
+
+function registerDynamicPwaManifest(iconSrc) {
+  try {
+    const startUrl = window.location.href.split('#')[0];
+    const manifestObj = {
+      name: 'TripNote 여행 플래너',
+      short_name: 'TripNote',
+      description: '일정·동선 지도·가계부·체크리스트 올인원 오프라인 여행 수첩',
+      start_url: startUrl,
+      scope: './',
+      display: 'standalone',
+      orientation: 'portrait',
+      background_color: '#f4f6f8',
+      theme_color: '#2BCBB3',
+      icons: [
+        { src: iconSrc, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+        { src: iconSrc, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+      ]
+    };
+    const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+    const manifestUrl = URL.createObjectURL(blob);
+    const linkEl = document.getElementById('pwa-manifest');
+    if (linkEl && !linkEl.getAttribute('href').endsWith('manifest.json')) linkEl.href = manifestUrl;
+  } catch (e) {}
 }
 
 function registerInlineServiceWorker() {
@@ -1188,7 +1243,7 @@ function registerInlineServiceWorker() {
   if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
     return;
   }
-  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
 function initPwaInstallPrompt() {
@@ -1661,7 +1716,7 @@ function extractAirportCode(raw) {
   if (parenMatch) return parenMatch[1];
   const exactMatch = str.match(/^[A-Z]{3}$/);
   if (exactMatch) return exactMatch[0];
-  const wordMatch = str.match(/([A-Z]{3})/);
+  const wordMatch = str.match(/\b([A-Z]{3})\b/);
   return wordMatch ? wordMatch[1] : str;
 }
 
@@ -2643,15 +2698,15 @@ function cleanAddressQueryVariants(rawQuery, tripCity) {
   let normalized = String(rawQuery || '').trim();
   Object.keys(countryMap).forEach(ko => {
     const en = countryMap[ko];
-    normalized = normalized.replace(new RegExp(`(?:^|[\s,]+)${ko}(?:$|[\s,]+)`, 'g'), `, ${en} `);
+    normalized = normalized.replace(new RegExp(`(?:^|[\\s,]+)${ko}(?:$|[\\s,]+)`, 'g'), `, ${en} `);
   });
 
   addVariant(normalized);
 
   let cleaned = normalized
     .replace(/〒?\s*\d{3}-\d{4}/g, ' ')
-    .replace(/\d{5,6}/g, ' ')
-    .replace(/\d+\s*(?:층|호|F|B\d+F?)/gi, ' ')
+    .replace(/\b\d{5,6}\b/g, ' ')
+    .replace(/\b\d+\s*(?:층|호|F|B\d+F?)\b/gi, ' ')
     .replace(/,\s*,/g, ',')
     .replace(/\s+/g, ' ')
     .trim();
@@ -3194,7 +3249,6 @@ function distributeHotelItemsAcrossDays(trip, baseHotelItem, fallbackDayIdx) {
 
   const existingAttachments = Array.isArray(baseHotelItem.attachments) ? baseHotelItem.attachments : [];
 
-  // 수정 전 각 일차에서 해당 숙소가 있던 원래 인덱스 위치 기록
   const prevIndicesByDay = new Map();
   trip.days.forEach((d, dIdx) => {
     const items = d.items || [];
@@ -3485,6 +3539,8 @@ function getActiveTrip() {
   return AppData.trips.find(t => t.id === AppData.activeTripId) || null;
 }
 
+let lastStorageErrorToastAt = 0;
+
 function saveDataToStorage() {
   try {
     localStorage.setItem('my_tripnote_app_data', JSON.stringify({
@@ -3494,15 +3550,31 @@ function saveDataToStorage() {
       filter: AppData.filter
     }));
     localStorage.setItem('my_tripnote_master_checklist', JSON.stringify(masterChecklist));
-  } catch (e) {}
+    return true;
+  } catch (e) {
+    const now = Date.now();
+    if (now - lastStorageErrorToastAt > 5000) {
+      lastStorageErrorToastAt = now;
+      const isQuota = e && (e.name === 'QuotaExceededError' || e.code === 22);
+      showToast(
+        isQuota
+          ? '⚠️ 브라우저 저장 공간이 가득 찼습니다! JSON 백업을 먼저 내려받으세요.'
+          : '⚠️ 데이터 저장 중 오류가 발생했습니다. JSON 백업을 권장합니다.',
+        'error'
+      );
+    }
+    return false;
+  }
 }
 
 let pendingConfirmAction = null;
-function openConfirmModal(title, msg, onConfirm) {
+function openConfirmModal(title, msg, onConfirm, confirmLabel = '삭제하기', confirmColor = 'var(--coral)') {
   document.getElementById('confirm-modal-title').textContent = title;
   document.getElementById('confirm-modal-msg').textContent = msg;
   pendingConfirmAction = onConfirm;
   const okBtn = document.getElementById('btn-confirm-ok');
+  okBtn.textContent = confirmLabel;
+  okBtn.style.background = confirmColor;
   okBtn.onclick = () => {
     closeModal('modal-confirm');
     if (typeof pendingConfirmAction === 'function') {
@@ -5306,11 +5378,13 @@ function openEditTripModal() {
 function syncTripDaysRange(trip, newStart, newEnd) {
   if (!trip) return;
   const oldDays = Array.isArray(trip.days) ? trip.days : [];
+  const oldDateByDayIdx = new Map();
   const itemsByDate = new Map();
   const orphanItems = [];
 
-  oldDays.forEach(d => {
+  oldDays.forEach((d, idx) => {
     if (d && d.date) {
+      oldDateByDayIdx.set(idx, d.date);
       itemsByDate.set(d.date, Array.isArray(d.items) ? d.items : []);
     } else if (d && Array.isArray(d.items) && d.items.length > 0) {
       orphanItems.push(...d.items);
@@ -5319,10 +5393,12 @@ function syncTripDaysRange(trip, newStart, newEnd) {
 
   const totalDays = Math.max(1, Math.min(30, Math.round((parseLocalDate(newEnd) - parseLocalDate(newStart)) / (1000 * 60 * 60 * 24)) + 1));
   const newDays = [];
+  const newDayIdxByDate = new Map();
   for (let i = 0; i < totalDays; i++) {
     const dStr = addDaysToDateString(newStart, i);
     const matched = itemsByDate.get(dStr) || [];
     itemsByDate.delete(dStr);
+    newDayIdxByDate.set(dStr, i);
     newDays.push({
       dayNum: i + 1,
       date: dStr,
@@ -5340,6 +5416,20 @@ function syncTripDaysRange(trip, newStart, newEnd) {
     newDays[0].items.push(...orphanItems);
   }
 
+  if (Array.isArray(trip.expenses)) {
+    trip.expenses.forEach(exp => {
+      if (!exp || exp.linkedItemId || exp.linkedHotelGroupId) return;
+      if (typeof exp.dayIdx === 'number' && exp.dayIdx >= 0) {
+        const prevDate = oldDateByDayIdx.get(exp.dayIdx);
+        if (prevDate && newDayIdxByDate.has(prevDate)) {
+          exp.dayIdx = newDayIdxByDate.get(prevDate);
+        } else {
+          exp.dayIdx = -1;
+        }
+      }
+    });
+  }
+
   trip.days = newDays;
   if (AppData.activeDayIdx >= newDays.length) {
     AppData.activeDayIdx = Math.max(0, newDays.length - 1);
@@ -5352,6 +5442,11 @@ function submitNewTrip() {
   const start = document.getElementById('new-trip-start').value || getLocalDateString(new Date());
   let end = document.getElementById('new-trip-end').value || start;
   if (end < start) end = start;
+  const rawTotalDays = Math.round((parseLocalDate(end) - parseLocalDate(start)) / (1000 * 60 * 60 * 24)) + 1;
+  if (rawTotalDays > 30) {
+    end = addDaysToDateString(start, 29);
+    showToast('최대 30일까지 설정 가능하여 종료일이 자동 조정되었습니다.', 'info');
+  }
   const currency = document.getElementById('new-trip-currency').value;
   const parsedRate = parseFormattedNumber(document.getElementById('new-trip-rate').value);
   const rate = (!isNaN(parsedRate) && parsedRate > 0) ? parsedRate : 9.1;
@@ -5820,8 +5915,53 @@ function validateTripObject(t) {
   return true;
 }
 
+function normalizeImportedTrip(t) {
+  const safeDays = t.days.map((d, idx) => ({
+    dayNum: (d && typeof d.dayNum === 'number') ? d.dayNum : (idx + 1),
+    date: (d && typeof d.date === 'string') ? d.date : addDaysToDateString(t.startDate, idx),
+    items: (d && Array.isArray(d.items)) ? d.items.filter(it => it && typeof it === 'object') : []
+  }));
+  return {
+    ...t,
+    city: typeof t.city === 'string' && t.city.trim() ? t.city : '여행지',
+    currency: typeof t.currency === 'string' && t.currency.trim() ? t.currency : 'JPY',
+    exchangeRate: (typeof t.exchangeRate === 'number' && t.exchangeRate > 0) ? t.exchangeRate : 9.1,
+    days: safeDays,
+    expenses: Array.isArray(t.expenses) ? t.expenses.filter(e => e && typeof e === 'object') : [],
+    checklist: Array.isArray(t.checklist) ? t.checklist.filter(c => c && typeof c === 'object') : []
+  };
+}
+
+async function applyBackupImport(imported) {
+  let restoredAttCount = 0;
+  if (Array.isArray(imported.attachments)) {
+    for (const rec of imported.attachments) {
+      if (rec && rec.id && rec.dataUrl) {
+        const ok = await saveAttachmentRecordToIdb(rec);
+        if (ok) restoredAttCount++;
+      }
+    }
+  }
+
+  AppData.trips = imported.trips.map(normalizeImportedTrip);
+  if (Array.isArray(imported.masterChecklist)) {
+    masterChecklist = imported.masterChecklist.filter(x => typeof x === 'string' && x.trim());
+  }
+  AppData.activeTripId = AppData.trips[0] ? AppData.trips[0].id : null;
+  AppData.activeDayIdx = 0;
+  saveDataToStorage();
+  await updateBackupStatusSummary();
+  closeModal('modal-backup');
+  renderHomeScreen();
+
+  let restoredItems = 0;
+  AppData.trips.forEach(t => t.days.forEach(d => { restoredItems += (d.items ? d.items.length : 0); }));
+  const attNotice = restoredAttCount > 0 ? `, 첨부파일 ${restoredAttCount}개` : '';
+  showToast(`🎉 복원 완료! 여행 ${AppData.trips.length}개(일정 ${restoredItems}개${attNotice})가 복구되었습니다.`, 'success');
+}
+
 async function restoreFromBackupJsonString(rawText) {
-  const cleaned = String(rawText || '').replace(/^﻿/, '').trim();
+  const cleaned = String(rawText || '').replace(/^\uFEFF/, '').trim();
   if (!cleaned) {
     throw new Error('JSON 내용이 비어 있습니다.');
   }
@@ -5835,31 +5975,22 @@ async function restoreFromBackupJsonString(rawText) {
     }
   }
 
-  let restoredAttCount = 0;
-  if (Array.isArray(imported.attachments)) {
-    for (const rec of imported.attachments) {
-      if (rec && rec.id && rec.dataUrl) {
-        const ok = await saveAttachmentRecordToIdb(rec);
-        if (ok) restoredAttCount++;
-      }
-    }
-  }
+  const currentCount = (AppData.trips || []).length;
+  const incomingCount = imported.trips.length;
+  const incomingAttCount = Array.isArray(imported.attachments) ? imported.attachments.length : 0;
+  const confirmMsg = `현재 기기에 저장된 여행 ${currentCount}개가 백업 파일의 여행 ${incomingCount}개${incomingAttCount > 0 ? `(첨부파일 ${incomingAttCount}개 포함)` : ''}로 대체됩니다.\n계속 복원하시겠습니까?`;
 
-  AppData.trips = imported.trips;
-  if (Array.isArray(imported.masterChecklist)) {
-    masterChecklist = imported.masterChecklist;
-  }
-  AppData.activeTripId = AppData.trips[0] ? AppData.trips[0].id : null;
-  AppData.activeDayIdx = 0;
-  saveDataToStorage();
-  await updateBackupStatusSummary();
-  closeModal('modal-backup');
-  renderHomeScreen();
-
-  let restoredItems = 0;
-  AppData.trips.forEach(t => t.days.forEach(d => { restoredItems += (d.items ? d.items.length : 0); }));
-  const attNotice = restoredAttCount > 0 ? `, 첨부파일 ${restoredAttCount}개` : '';
-  showToast(`🎉 복원 완료! 여행 ${AppData.trips.length}개(일정 ${restoredItems}개${attNotice})가 복구되었습니다.`, 'success');
+  openConfirmModal(
+    '백업 데이터 복원 확인',
+    confirmMsg,
+    () => {
+      applyBackupImport(imported).catch(err => {
+        showToast(`복원 중 오류 발생: ${err.message}`, 'error');
+      });
+    },
+    '덮어쓰고 복원',
+    'var(--primary)'
+  );
 }
 
 function importDataFromFile(event) {
