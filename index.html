@@ -3375,6 +3375,14 @@ function openTripDetail(tripId, targetTab = 'timeline') {
   const trip = AppData.trips.find(t => t.id === tripId);
   if (!trip) return;
 
+  // 상세 화면 진입을 히스토리에 기록해 Android PWA 시스템 뒤로 가기를 처리합니다.
+  if (pwaBackHandlingReady) {
+    const detail = document.getElementById('screen-detail');
+    if (!detail || !detail.classList.contains('active')) {
+      history.pushState({ tripNoteScreen: 'detail', tripId: trip.id }, '', location.href);
+    }
+  }
+
   AppData.activeTripId = trip.id;
   AppData.activeDayIdx = 0;
   AppData.activeTab = targetTab;
