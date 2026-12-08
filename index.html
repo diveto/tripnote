@@ -2333,6 +2333,13 @@ function dataUrlToBlobUrl(dataUrl, fallbackMime = 'application/octet-stream') {
 }
 
 async function openAttachmentViewer(attId, listContext = null) {
+  // 첨부파일(예: 항공권) 상세 뷰어도 독립된 뒤로 가기 단계로 기록합니다.
+  if (pwaBackHandlingReady) {
+    const viewer = document.getElementById('modal-attachment-viewer');
+    if (!viewer || !viewer.classList.contains('active')) {
+      history.pushState({ tripNoteScreen: 'attachment-viewer', attachmentId: attId }, '', location.href);
+    }
+  }
   if (Array.isArray(listContext) && listContext.length > 0) {
     activeViewerList = listContext;
     const foundIdx = listContext.findIndex(a => a.id === attId);
@@ -5876,7 +5883,6 @@ function escapeHtmlString(str) {
 
 /* ================= Android / Galaxy PWA System Back Handling ================= */
 let pwaBackHandlingReady = false;
-let pwaBackToastAt = 0;
 
 function closeTopmostOverlayForBack() {
   const viewer = document.getElementById('modal-attachment-viewer');
@@ -5886,7 +5892,6 @@ function closeTopmostOverlayForBack() {
   }
   const activeModals = Array.from(document.querySelectorAll('.modal-backdrop.active'));
   if (activeModals.length) {
-    // DOM 뒤쪽에 있는 모달을 최상단으로 간주합니다.
     const topModal = activeModals[activeModals.length - 1];
     closeModal(topModal.id);
     return true;
@@ -5897,28 +5902,19 @@ function closeTopmostOverlayForBack() {
 function initPwaSystemBackHandling() {
   if (pwaBackHandlingReady) return;
   pwaBackHandlingReady = true;
-  const installBackEntry = () => history.pushState({ tripNoteBackGuard: true }, '', location.href);
-  installBackEntry();
+
+  // 현재 문서를 여행목록의 기준 이력으로 사용합니다. 별도의 가짜 이력은 쌓지 않습니다.
+  history.replaceState({ tripNoteScreen: 'home' }, '', location.href);
 
   window.addEventListener('popstate', () => {
-    if (closeTopmostOverlayForBack()) {
-      installBackEntry();
-      return;
-    }
+    // 첨부 뷰어나 모달은 현재 화면을 유지한 채 먼저 닫습니다.
+    if (closeTopmostOverlayForBack()) return;
 
     const detail = document.getElementById('screen-detail');
     if (detail && detail.classList.contains('active')) {
       navigateToHome();
-      installBackEntry();
-      return;
     }
-
-    const now = Date.now();
-    if (now - pwaBackToastAt > 1800) {
-      pwaBackToastAt = now;
-      showToast('TripNote 첫 화면입니다.', 'info');
-    }
-    installBackEntry();
+    // 여행목록에서의 뒤로 가기는 브라우저/Android 기본 동작(앱 종료)에 맡깁니다.
   });
 }
 
