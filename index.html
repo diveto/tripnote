@@ -6284,25 +6284,36 @@ function initPwaSystemBackHandling() {
   const installBackEntry = () => {
     history.pushState({ tripNoteBackGuard: true }, '', location.href);
   };
+
+  // 뒤로가기로 오버레이만 닫은 경우, 현재 화면의 히스토리 항목을 복구한다.
+  // 상세 화면이면 detail 항목, 메인 화면이면 root guard를 복구해 중복 누적을 막는다.
+  const restoreCurrentViewEntry = () => {
+    const detail = document.getElementById('screen-detail');
+    if (detail && detail.classList.contains('active')) {
+      pushTripNoteHistoryState({ tripNoteView: 'detail' });
+    } else {
+      installBackEntry();
+    }
+  };
+
   installBackEntry();
 
   window.addEventListener('popstate', () => {
-    // 오버레이가 열려 있으면 최상위 오버레이만 닫고 화면은 유지한다.
+    // 오버레이가 열려 있으면 최상위 오버레이만 닫고 현재 화면을 유지한다.
     if (closeTopmostOverlayForBack()) {
-      installBackEntry();
+      restoreCurrentViewEntry();
       return;
     }
 
-    // 여행 상세 화면에서는 여행 목록으로 이동한다.
+    // 상세 화면의 뒤로가기는 기존 detail 히스토리 항목을 소비한 상태이므로
+    // 메인으로 이동만 한다. root guard를 새로 추가하지 않는다.
     const detail = document.getElementById('screen-detail');
     if (detail && detail.classList.contains('active')) {
       navigateToHome(true);
-      installBackEntry();
       return;
     }
 
-    // 여행 목록에서는 토스트를 띄우거나 뒤로가기 가드를 재설치하지 않는다.
-    // popstate 이후 기본 시스템 뒤로가기 동작으로 앱이 종료되도록 둔다.
+    // 메인 화면에서는 남은 root guard가 소비되면 앱/웹뷰의 기본 종료 동작에 맡긴다.
   });
 }
 
