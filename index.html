@@ -6260,7 +6260,6 @@ function loadDataFromStorage() {
 
 /* ================= Android / Galaxy PWA System Back Handling ================= */
 let pwaBackHandlingReady = false;
-let pwaBackToastAt = 0;
 
 function closeTopmostOverlayForBack() {
   const viewer = document.getElementById('modal-attachment-viewer');
@@ -6288,24 +6287,22 @@ function initPwaSystemBackHandling() {
   installBackEntry();
 
   window.addEventListener('popstate', () => {
+    // 오버레이가 열려 있으면 최상위 오버레이만 닫고 화면은 유지한다.
     if (closeTopmostOverlayForBack()) {
       installBackEntry();
       return;
     }
 
+    // 여행 상세 화면에서는 여행 목록으로 이동한다.
     const detail = document.getElementById('screen-detail');
     if (detail && detail.classList.contains('active')) {
-      navigateToHome();
+      navigateToHome(true);
       installBackEntry();
       return;
     }
 
-    const now = Date.now();
-    if (now - pwaBackToastAt > 1800) {
-      pwaBackToastAt = now;
-      showToast('TripNote 첫 화면입니다.', 'info');
-    }
-    installBackEntry();
+    // 여행 목록에서는 토스트를 띄우거나 뒤로가기 가드를 재설치하지 않는다.
+    // popstate 이후 기본 시스템 뒤로가기 동작으로 앱이 종료되도록 둔다.
   });
 }
 
