@@ -224,6 +224,13 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 .viewer-stage img.zoomed { max-width: none; max-height: none; width: 190%; cursor: zoom-out; }
 .viewer-pdf-wrap { width: 100%; height: 100%; max-width: 820px; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; }
 .viewer-pdf-frame { width: 100%; flex: 1; min-height: 62vh; border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; background: #ffffff; }
+.viewer-pdf-wrap { justify-content: flex-start; overflow: auto; }
+.viewer-pdf-toolbar { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 8px; background: rgba(30,41,59,0.92); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; }
+.viewer-pdf-toolbar button { min-width: 38px; padding: 7px 10px; border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; background: rgba(255,255,255,0.12); color: #fff; font-size: 12px; font-weight: 700; }
+.viewer-pdf-toolbar button:disabled { opacity: .35; }
+.viewer-pdf-page-label { min-width: 76px; text-align: center; color: #fff; font-size: 12px; font-weight: 700; }
+.viewer-pdf-canvas-wrap { width: 100%; flex: 1; display: flex; justify-content: center; align-items: flex-start; overflow: auto; }
+.viewer-pdf-canvas { display: block; max-width: 100%; height: auto; background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.28); }
 
 .fab-add-btn { position: fixed; bottom: calc(80px + var(--safe-bottom)); right: max(20px, calc(50vw - 220px)); width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: var(--white); border: none; font-size: 28px; font-weight: 400; box-shadow: 0 6px 20px rgba(43,203,179,0.45); cursor: pointer; z-index: 45; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; }
 .fab-add-btn:active { transform: scale(0.92); }
@@ -1539,6 +1546,86 @@ const attachmentMemoryCache = new Map();
 let activeViewerObjectUrl = null;
 let activeViewerList = [];
 let activeViewerIndex = 0;
+let activePdfDocument = null;
+let activePdfPage = 1;
+let activePdfScale = 1;
+let pdfJsLoadPromise = null;
+let activeViewerRenderToken = 0;
+
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (pdfJsLoadPromise) return pdfJsLoadPromise;
+  pdfJsLoadPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js';
+    script.onload = () => {
+      if (!window.pdfjsLib) {
+        reject(new Error('PDF.js 라이브러리를 초기화하지 못했습니다.'));
+        return;
+      }
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+      resolve(window.pdfjsLib);
+    };
+    script.onerror = () => {
+      pdfJsLoadPromise = null;
+      reject(new Error('PDF.js 라이브러리를 불러오지 못했습니다.'));
+    };
+    document.head.appendChild(script);
+  });
+  return pdfJsLoadPromise;
+}
+
+function dataUrlToUint8Array(dataUrl) {
+  const base64 = String(dataUrl).split(',')[1] || '';
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl) {
+  if (!activePdfDocument || !canvas) return;
+  const page = await activePdfDocument.getPage(activePdfPage);
+  const baseViewport = page.getViewport({ scale: 1 });
+  const availableWidth = Math.max(240, stageEl.clientWidth - 32);
+  const fitScale = availableWidth / baseViewport.width;
+  const viewport = page.getViewport({ scale: fitScale * activePdfScale });
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const context = canvas.getContext('2d', { alpha: false });
+  canvas.width = Math.floor(viewport.width * dpr);
+  canvas.height = Math.floor(viewport.height * dpr);
+  canvas.style.width = Math.floor(viewport.width) + 'px';
+  canvas.style.height = Math.floor(viewport.height) + 'px';
+  await page.render({ canvasContext: context, viewport, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null }).promise;
+  if (pageLabel) pageLabel.textContent = activePdfPage + ' / ' + activePdfDocument.numPages;
+  if (prevBtn) prevBtn.disabled = activePdfPage <= 1;
+  if (nextBtn) nextBtn.disabled = activePdfPage >= activePdfDocument.numPages;
+}
+
+async function changePdfViewerPage(delta) {
+  if (!activePdfDocument) return;
+  activePdfPage = Math.max(1, Math.min(activePdfDocument.numPages, activePdfPage + delta));
+  const canvas = document.getElementById('viewer-pdf-canvas');
+  const label = document.getElementById('viewer-pdf-page-label');
+  const prev = document.getElementById('viewer-pdf-prev');
+  const next = document.getElementById('viewer-pdf-next');
+  const stage = document.getElementById('viewer-stage');
+  try { await renderPdfViewerPage(canvas, label, prev, next, stage); }
+  catch (e) { showToast('PDF 페이지를 표시하지 못했습니다.', 'error'); }
+}
+
+async function changePdfViewerZoom(delta) {
+  if (!activePdfDocument) return;
+  activePdfScale = Math.max(0.6, Math.min(2.5, activePdfScale + delta));
+  const canvas = document.getElementById('viewer-pdf-canvas');
+  const label = document.getElementById('viewer-pdf-page-label');
+  const prev = document.getElementById('viewer-pdf-prev');
+  const next = document.getElementById('viewer-pdf-next');
+  const stage = document.getElementById('viewer-stage');
+  try { await renderPdfViewerPage(canvas, label, prev, next, stage); }
+  catch (e) { showToast('PDF 확대/축소 중 오류가 발생했습니다.', 'error'); }
+}
+
 
 /* ================= Clearable Input Enhancer (White Box + X Button) ================= */
 function syncAllInputClearButtons() {
@@ -2431,23 +2518,57 @@ async function renderActiveViewerAttachment() {
     stageEl.appendChild(img);
   } else {
     if (zoomBtn) zoomBtn.style.display = 'none';
+    activePdfDocument = null;
+    activePdfPage = 1;
+    activePdfScale = 1;
+    const renderToken = ++activeViewerRenderToken;
     const pdfWrap = document.createElement('div');
     pdfWrap.className = 'viewer-pdf-wrap';
 
-    const iframe = document.createElement('iframe');
-    iframe.className = 'viewer-pdf-frame';
-    iframe.src = blobUrl;
-    iframe.title = rec.name || 'PDF 문서 미리보기';
-    pdfWrap.appendChild(iframe);
-
-    const footerBar = document.createElement('div');
-    footerBar.style.cssText = 'display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; background: rgba(30,41,59,0.9); padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14);';
-    footerBar.innerHTML = `
-      <span style="font-size: 12px; color: #cbd5e1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;">📄 ${escapeHtmlString(rec.name || 'E-티켓 바우처.pdf')}</span>
-      <a href="${blobUrl}" target="_blank" rel="noopener noreferrer" class="btn-viewer-pill" style="background: var(--primary); border-color: var(--primary); color: #fff; flex-shrink: 0;">외부 앱으로 열기 ↗</a>
+    const toolbar = document.createElement('div');
+    toolbar.className = 'viewer-pdf-toolbar';
+    toolbar.innerHTML = `
+      <button type="button" id="viewer-pdf-prev" onclick="changePdfViewerPage(-1)" disabled>◀</button>
+      <span id="viewer-pdf-page-label" class="viewer-pdf-page-label">불러오는 중…</span>
+      <button type="button" id="viewer-pdf-next" onclick="changePdfViewerPage(1)" disabled>▶</button>
+      <button type="button" onclick="changePdfViewerZoom(-0.2)">－</button>
+      <button type="button" onclick="changePdfViewerZoom(0.2)">＋</button>
     `;
-    pdfWrap.appendChild(footerBar);
+    pdfWrap.appendChild(toolbar);
+
+    const canvasWrap = document.createElement('div');
+    canvasWrap.className = 'viewer-pdf-canvas-wrap';
+    const canvas = document.createElement('canvas');
+    canvas.id = 'viewer-pdf-canvas';
+    canvas.className = 'viewer-pdf-canvas';
+    canvasWrap.appendChild(canvas);
+    pdfWrap.appendChild(canvasWrap);
     stageEl.appendChild(pdfWrap);
+
+    try {
+      const pdfjs = await loadPdfJs();
+      const loadingTask = pdfjs.getDocument({ data: dataUrlToUint8Array(rec.dataUrl) });
+      const pdfDoc = await loadingTask.promise;
+      if (renderToken !== activeViewerRenderToken) {
+        pdfDoc.destroy();
+        return;
+      }
+      activePdfDocument = pdfDoc;
+      await renderPdfViewerPage(
+        canvas,
+        document.getElementById('viewer-pdf-page-label'),
+        document.getElementById('viewer-pdf-prev'),
+        document.getElementById('viewer-pdf-next'),
+        stageEl
+      );
+    } catch (error) {
+      if (renderToken !== activeViewerRenderToken) return;
+      const errorBox = document.createElement('div');
+      errorBox.style.cssText = 'padding:20px; text-align:center; color:#fff; line-height:1.6;';
+      errorBox.textContent = 'PDF 미리보기를 불러오지 못했습니다. 인터넷 연결을 확인하거나 저장 버튼으로 파일을 열어주세요.';
+      pdfWrap.appendChild(errorBox);
+      console.error('PDF.js viewer error:', error);
+    }
   }
 
   document.getElementById('modal-attachment-viewer').classList.add('active');
@@ -2467,6 +2588,11 @@ function closeAttachmentViewer(fromPopState = false) {
     return;
   }
   document.getElementById('modal-attachment-viewer').classList.remove('active');
+  activeViewerRenderToken++;
+  if (activePdfDocument) {
+    activePdfDocument.destroy().catch(() => {});
+    activePdfDocument = null;
+  }
   const stageEl = document.getElementById('viewer-stage');
   if (stageEl) stageEl.replaceChildren();
   if (activeViewerObjectUrl && activeViewerObjectUrl.startsWith('blob:')) {
