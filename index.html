@@ -2471,6 +2471,11 @@ async function navigateViewerAttachment(dir) {
 }
 
 async function renderActiveViewerAttachment() {
+  const renderToken = ++activeViewerRenderToken;
+  if (activePdfDocument) {
+    activePdfDocument.destroy().catch(() => {});
+    activePdfDocument = null;
+  }
   const targetMeta = activeViewerList[activeViewerIndex];
   const attId = targetMeta ? targetMeta.id : null;
   const rec = await getAttachmentRecordFromIdb(attId);
@@ -2521,7 +2526,6 @@ async function renderActiveViewerAttachment() {
     activePdfDocument = null;
     activePdfPage = 1;
     activePdfScale = 1;
-    const renderToken = ++activeViewerRenderToken;
     const pdfWrap = document.createElement('div');
     pdfWrap.className = 'viewer-pdf-wrap';
 
