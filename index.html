@@ -1652,7 +1652,7 @@ async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl)
   const zoomLabel = document.getElementById('viewer-pdf-zoom-label');
   if (zoomLabel) zoomLabel.textContent = Math.round(activePdfScale * 100) + '%';
   const resetBtn = document.getElementById('viewer-pdf-reset');
-  if (resetBtn) resetBtn.classList.toggle('active', activePdfFitMode === 'width' && activePdfScale === 1);
+  if (resetBtn) resetBtn.classList.toggle('active', activePdfScale === 1 && activePdfFitMode === 'screen');
   document.getElementById('viewer-pdf-fit-screen')?.classList.toggle('active', activePdfFitMode === 'screen' && activePdfScale === 1);
 }
 
@@ -1683,8 +1683,8 @@ async function setPdfViewerFit(mode) {
 
 async function resetPdfViewerZoom() {
   if (!activePdfDocument) return;
-  // 초기화는 PDF를 처음 열었을 때의 기본 너비 맞춤 배율로 되돌린다.
-  activePdfFitMode = 'width';
+  // 초기화는 PDF 전체 페이지가 화면에 들어오는 화면 맞춤 배율로 되돌린다.
+  activePdfFitMode = 'screen';
   activePdfScale = 1;
   const el = getPdfViewerElements();
   try { await renderPdfViewerPage(el.canvas, el.label, el.prev, el.next, el.stage); }
@@ -2644,7 +2644,7 @@ async function renderActiveViewerAttachment() {
     activePdfDocument = null;
     activePdfPage = 1;
     activePdfScale = 1;
-    activePdfFitMode = 'width';
+    activePdfFitMode = 'screen';
     pdfPinchStartDistance = 0;
     pdfLastTapAt = 0;
     const pdfWrap = document.createElement('div');
