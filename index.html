@@ -1585,7 +1585,6 @@ function dataUrlToUint8Array(dataUrl) {
   return bytes;
 }
 
-let activePdfFitMode = 'width';
 let pdfPinchStartDistance = 0;
 let pdfPinchStartScale = 1;
 let pdfLastTapAt = 0;
@@ -1617,7 +1616,6 @@ async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl)
   const availableWidth = Math.max(240, (wrap || stageEl).clientWidth - 24);
   const availableHeight = Math.max(240, stageEl.clientHeight - 112);
   const widthScale = availableWidth / baseViewport.width;
-  const heightScale = availableHeight / baseViewport.height;
   // 최초 표시 배율은 가독성을 위해 너비 기준으로 잡고, 이후 확대/축소는 이 배율에 대한 상대 배율로 적용한다.
   const viewport = page.getViewport({ scale: widthScale * activePdfScale });
   if (renderToken !== activeViewerRenderToken || pdfDoc !== activePdfDocument) return;
@@ -2630,7 +2628,6 @@ async function renderActiveViewerAttachment() {
     activePdfDocument = null;
     activePdfPage = 1;
     activePdfScale = 1;
-    activePdfFitMode = 'width';
     pdfPinchStartDistance = 0;
     pdfLastTapAt = 0;
     const pdfWrap = document.createElement('div');
