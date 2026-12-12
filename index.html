@@ -383,217 +383,267 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
   .detail-hero { height: 150px !important; border-radius: 12px; margin-bottom: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
   
-/* ================= TripNote UX Refresh v1: Home ================= */
+/* ================= TripNote Editorial Home Redesign ================= */
 #screen-home {
-  background: #f5f7f8;
+  --home-ink: #202923;
+  --home-muted: #777d76;
+  --home-paper: #f7f5ef;
+  --home-line: #e5e1d8;
+  --home-accent: #b45e43;
+  background: var(--home-paper);
+  color: var(--home-ink);
 }
 #screen-home .home-header {
-  padding: 15px 18px;
-  min-height: 64px;
-  background: rgba(255,255,255,0.96);
-  border-bottom: 1px solid rgba(30,45,50,0.06);
-  box-shadow: 0 2px 12px rgba(25,45,50,0.035);
-  backdrop-filter: blur(14px);
+  min-height: 70px;
+  padding: 16px 21px;
+  background: var(--home-paper);
+  border: 0;
+  border-bottom: 1px solid var(--home-line);
+  box-shadow: none;
 }
 #screen-home .brand-wrap { gap: 10px; }
 #screen-home .brand-app-icon {
-  width: 35px;
-  height: 35px;
-  border-radius: 11px;
+  width: 29px; height: 29px; border-radius: 7px;
+  box-shadow: none;
 }
 #screen-home .brand-logo {
-  font-size: 21px;
-  letter-spacing: -0.8px;
+  color: var(--home-ink);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -1.1px;
 }
-#screen-home .home-actions { gap: 7px; }
+#screen-home .home-actions { gap: 13px; }
 #screen-home .btn-icon-primary,
 #screen-home .btn-icon-sub {
   min-height: 36px;
-  padding: 0 12px;
-  border-radius: 12px;
-  font-size: 11.5px;
-  font-weight: 750;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--home-ink);
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 700;
 }
-#screen-home .btn-icon-primary {
-  box-shadow: 0 3px 9px rgba(34,168,148,0.18);
-}
+#screen-home .btn-icon-primary { color: var(--home-accent); }
+#screen-home .btn-icon-sub { color: var(--home-muted); }
 #screen-home .home-content {
-  padding: 18px 17px calc(36px + var(--safe-bottom));
-  gap: 20px;
+  padding: 22px 20px calc(42px + var(--safe-bottom));
+  gap: 27px;
+}
+#screen-home .pwa-install-banner {
+  background: #eeece4;
+  border: 1px solid var(--home-line);
+  border-radius: 8px;
+  box-shadow: none;
+}
+#screen-home .btn-pwa-install {
+  background: var(--home-ink);
+  border-radius: 5px;
+  box-shadow: none;
 }
 #screen-home #hero-trip-container:empty { display: none; }
 #screen-home .hero-trip-card {
-  height: 228px;
-  padding: 20px;
-  border-radius: 22px;
-  box-shadow: 0 10px 26px rgba(22,55,52,0.14);
+  height: 286px;
+  padding: 23px;
+  border-radius: 3px;
+  box-shadow: none;
+  background-color: #53645d;
 }
 #screen-home .hero-overlay {
-  background: linear-gradient(180deg, rgba(5,20,22,0.04) 5%, rgba(5,20,22,0.72) 100%);
+  background: linear-gradient(180deg, rgba(10,18,15,0.02) 20%, rgba(10,18,15,0.68) 100%);
 }
-#screen-home .hero-badge-row { margin-bottom: 10px; }
+#screen-home .hero-badge-row {
+  margin-bottom: 12px;
+  align-items: flex-start;
+}
 #screen-home .hero-dday-badge {
-  padding: 6px 11px;
-  border-radius: 9px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
   font-size: 11px;
-  letter-spacing: 0;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
 }
 #screen-home .hero-city-badge {
-  padding: 6px 10px;
-  border-radius: 9px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(255,255,255,.9);
   font-size: 11px;
+  letter-spacing: .7px;
+  backdrop-filter: none;
 }
 #screen-home .hero-title {
-  max-width: calc(100% - 4px);
-  font-size: 24px;
-  line-height: 1.24;
-  letter-spacing: -0.65px;
-  margin-bottom: 6px;
+  max-width: 90%;
+  margin-bottom: 7px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 29px;
+  font-weight: 600;
+  line-height: 1.13;
+  letter-spacing: -.7px;
+  text-shadow: 0 2px 10px rgba(0,0,0,.22);
 }
-#screen-home .hero-dates { font-size: 12px; opacity: 0.88; }
-#screen-home .hero-go-btn {
-  right: 16px;
-  bottom: 17px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  font-size: 11px;
-  box-shadow: 0 3px 10px rgba(0,0,0,0.12);
-}
-#screen-home .quick-bar { gap: 10px; }
-#screen-home .quick-item {
-  min-height: 76px;
-  padding: 13px 12px;
-  gap: 9px;
-  border: 1px solid #e9eef0;
-  border-radius: 15px;
-  box-shadow: 0 3px 12px rgba(30,50,55,0.035);
-  transition: transform .16s ease, box-shadow .16s ease;
-}
-#screen-home .quick-item:active {
-  transform: scale(.985);
-  box-shadow: 0 1px 5px rgba(30,50,55,0.05);
-}
-#screen-home .quick-icon { font-size: 21px; }
-#screen-home .quick-text h4 {
+#screen-home .hero-dates {
   font-size: 12px;
-  letter-spacing: -0.25px;
+  letter-spacing: .25px;
+  color: rgba(255,255,255,.88);
+}
+#screen-home .hero-go-btn {
+  right: 22px;
+  bottom: 22px;
+  padding: 0 0 4px;
+  border: 0;
+  border-bottom: 1px solid rgba(255,255,255,.75);
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+#screen-home .quick-bar {
+  gap: 0;
+  border-top: 1px solid var(--home-line);
+  border-bottom: 1px solid var(--home-line);
+}
+#screen-home .quick-item {
+  min-height: 72px;
+  padding: 13px 10px;
+  gap: 11px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#screen-home .quick-item + .quick-item {
+  border-left: 1px solid var(--home-line);
+  padding-left: 16px;
+}
+#screen-home .quick-icon {
+  font-size: 18px;
+  filter: grayscale(1);
+  opacity: .78;
+}
+#screen-home .quick-text h4 {
+  color: var(--home-ink);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: -.2px;
 }
 #screen-home .quick-text p {
+  margin-top: 4px;
+  color: var(--home-muted);
   font-size: 10px;
-  line-height: 1.35;
 }
 #screen-home .trip-section-header {
-  align-items: center;
+  align-items: baseline;
   margin-top: 2px;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 12px;
 }
 #screen-home .trip-section-header h3 {
-  font-size: 17px;
-  letter-spacing: -0.55px;
+  color: var(--home-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -.55px;
 }
-#screen-home .trip-list-tabs {
-  padding: 3px;
-  gap: 2px;
-  background: #e9eef0;
-  border-radius: 11px;
-}
+#screen-home .trip-list-tabs { gap: 12px; }
 #screen-home .tab-pill {
-  min-height: 29px;
-  padding: 5px 9px;
-  border-radius: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
   background: transparent;
-  color: #68777b;
-  font-size: 10.5px;
-  white-space: nowrap;
+  color: #92958e;
+  font-size: 11px;
+  font-weight: 650;
 }
 #screen-home .tab-pill.active {
-  background: #fff;
-  color: #26383b;
-  box-shadow: 0 1px 4px rgba(20,40,45,0.09);
+  border-bottom-color: var(--home-accent);
+  background: transparent;
+  color: var(--home-accent);
 }
-#screen-home .trip-list { gap: 11px; }
+#screen-home .trip-list { gap: 13px; }
 #screen-home .trip-card {
   height: 112px;
-  border: 1px solid #e8edef;
-  border-radius: 16px;
-  box-shadow: 0 3px 12px rgba(25,45,50,0.045);
-  transition: transform .16s ease, box-shadow .16s ease;
+  border: 1px solid var(--home-line);
+  border-radius: 3px;
+  background: #fbfaf6;
+  box-shadow: none;
 }
-#screen-home .trip-card:active {
-  transform: scale(.99);
-  box-shadow: 0 1px 5px rgba(25,45,50,0.05);
+#screen-home .trip-card-thumb {
+  width: 116px;
+  background-color: #d5d0c4;
 }
-#screen-home .trip-card-thumb { width: 116px; }
 #screen-home .trip-card-dday {
-  top: 9px;
-  left: 9px;
-  padding: 4px 7px;
-  border-radius: 7px;
-  font-size: 9.5px;
+  top: 8px; left: 8px;
+  padding: 3px 5px;
+  border-radius: 2px;
+  background: rgba(28,35,30,.78);
+  font-size: 9px;
+  letter-spacing: .2px;
 }
-#screen-home .trip-card-body { padding: 12px 12px 11px; }
+#screen-home .trip-card-body { padding: 12px 13px; }
 #screen-home .trip-card-city {
+  color: var(--home-accent);
   font-size: 10px;
-  letter-spacing: .1px;
+  letter-spacing: .45px;
 }
 #screen-home .trip-card-title {
-  font-size: 14px;
-  letter-spacing: -.3px;
-  margin-top: 3px;
+  margin-top: 4px;
+  color: var(--home-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -.25px;
 }
 #screen-home .trip-card-meta {
-  flex-wrap: wrap;
-  gap: 3px 7px;
+  color: var(--home-muted);
   font-size: 10px;
-  line-height: 1.3;
 }
-#screen-home .btn-trip-del {
-  padding: 2px 4px;
-  font-size: 14px;
-  opacity: .72;
-}
+#screen-home .btn-trip-del { color: #a6a69e; }
 #screen-home .home-add-trip-card {
-  min-height: 52px;
-  padding: 13px 16px;
-  border: 1.5px dashed #8bdccd;
-  border-radius: 14px;
-  background: rgba(230,250,246,.55);
-  color: #168d7c;
-  font-size: 12px;
-  transition: background .16s ease, transform .16s ease;
-}
-#screen-home .home-add-trip-card:active {
-  transform: scale(.99);
-  background: #e6faf6;
-}
-#screen-home .empty-state {
-  padding: 34px 20px;
-  border: 1px dashed #cbd6d8;
-  border-radius: 20px;
-  box-shadow: 0 3px 12px rgba(25,45,50,0.035);
-}
-#screen-home .btn-create-primary {
-  min-height: 44px;
-  border-radius: 13px;
-  padding: 0 22px;
-}
-#screen-home .pwa-install-banner {
-  border-radius: 16px;
+  min-height: 48px;
   padding: 12px;
+  border: 1px dashed #c9c2b5;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--home-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+#screen-home .home-add-trip-card:active { background: #efede6; }
+#screen-home .empty-state {
+  padding: 38px 20px;
+  border: 1px dashed #c9c2b5;
+  border-radius: 3px;
+  background: transparent;
+}
+#screen-home .empty-icon { filter: grayscale(1); }
+#screen-home .empty-title {
+  color: var(--home-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px;
+  font-weight: 600;
+}
+#screen-home .empty-desc { color: var(--home-muted); }
+#screen-home .btn-create-primary {
+  border-radius: 4px;
+  background: var(--home-ink);
+  box-shadow: none;
 }
 @media (max-width: 360px) {
-  #screen-home .home-content { padding-left: 13px; padding-right: 13px; }
-  #screen-home .home-actions { gap: 5px; }
-  #screen-home .btn-icon-primary,
-  #screen-home .btn-icon-sub { padding: 0 9px; font-size: 10.5px; }
-  #screen-home .trip-section-header { align-items: flex-start; flex-direction: column; }
+  #screen-home .home-header { padding-left: 15px; padding-right: 15px; }
+  #screen-home .home-content { padding-left: 15px; padding-right: 15px; }
+  #screen-home .home-actions { gap: 9px; }
+  #screen-home .btn-icon-primary, #screen-home .btn-icon-sub { font-size: 10.5px; }
+  #screen-home .hero-trip-card { height: 260px; }
+  #screen-home .hero-title { font-size: 25px; }
   #screen-home .trip-card-thumb { width: 100px; }
-  #screen-home .trip-card-meta { font-size: 9.5px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  #screen-home .quick-item,
-  #screen-home .trip-card,
+  #screen-home .quick-item, #screen-home .trip-card,
   #screen-home .home-add-trip-card { transition: none; }
 }
 
