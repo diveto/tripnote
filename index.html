@@ -1614,6 +1614,7 @@ async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl)
   const previousScrollTop = wrapScrollTop();
   const page = await pdfDoc.getPage(activePdfPage);
   const baseViewport = page.getViewport({ scale: 1 });
+  const wrap = document.getElementById('viewer-pdf-canvas-wrap');
   // stageEl의 실제 내부 너비를 기준으로 계산해 초기 렌더링에서도 가로폭을 정확히 채운다.
   const availableWidth = Math.max(240, stageEl.clientWidth - 32);
   const widthScale = availableWidth / baseViewport.width;
