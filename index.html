@@ -1615,7 +1615,7 @@ async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl)
   const availableHeight = Math.max(240, stageEl.clientHeight - 112);
   const widthScale = availableWidth / baseViewport.width;
   const heightScale = availableHeight / baseViewport.height;
-  const fitScale = activePdfFitMode === 'page' ? Math.min(widthScale, heightScale) : widthScale;
+  const fitScale = activePdfFitMode === 'actual' ? 1 : (activePdfFitMode === 'page' ? Math.min(widthScale, heightScale) : widthScale);
   const viewport = page.getViewport({ scale: fitScale * activePdfScale });
   if (renderToken !== activeViewerRenderToken || pdfDoc !== activePdfDocument) return;
   if (activePdfRenderTask) {
@@ -1642,6 +1642,8 @@ async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl)
   if (zoomLabel) zoomLabel.textContent = Math.round(activePdfScale * 100) + '%';
   document.getElementById('viewer-pdf-fit-width')?.classList.toggle('active', activePdfFitMode === 'width' && activePdfScale === 1);
   document.getElementById('viewer-pdf-fit-page')?.classList.toggle('active', activePdfFitMode === 'page' && activePdfScale === 1);
+  const resetBtn = document.getElementById('viewer-pdf-reset');
+  if (resetBtn) resetBtn.classList.toggle('active', activePdfFitMode === 'actual' && activePdfScale === 1);
 }
 
 async function changePdfViewerPage(delta) {
@@ -1663,7 +1665,7 @@ async function changePdfViewerZoom(delta) {
 
 async function setPdfViewerFit(mode) {
   if (!activePdfDocument) return;
-  activePdfFitMode = mode === 'page' ? 'page' : 'width';
+  activePdfFitMode = mode === 'page' ? 'page' : (mode === 'actual' ? 'actual' : 'width');
   activePdfScale = 1;
   const el = getPdfViewerElements();
   try { await renderPdfViewerPage(el.canvas, el.label, el.prev, el.next, el.stage); }
@@ -1671,7 +1673,7 @@ async function setPdfViewerFit(mode) {
 }
 
 function resetPdfViewerZoom() {
-  setPdfViewerFit('width');
+  setPdfViewerFit('actual');
 }
 
 function bindPdfViewerGestures(canvasWrap) {
@@ -2638,7 +2640,7 @@ async function renderActiveViewerAttachment() {
       <button type="button" onclick="changePdfViewerZoom(0.2)" aria-label="확대">＋</button>
       <button type="button" id="viewer-pdf-fit-width" onclick="setPdfViewerFit('width')">너비</button>
       <button type="button" id="viewer-pdf-fit-page" onclick="setPdfViewerFit('page')">페이지</button>
-      <button type="button" onclick="resetPdfViewerZoom()">초기화</button>
+      <button type="button" id="viewer-pdf-reset" onclick="resetPdfViewerZoom()">초기화</button>
     `;
     pdfWrap.appendChild(toolbar);
 
