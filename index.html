@@ -1620,7 +1620,9 @@ async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl)
   const widthScale = availableWidth / baseViewport.width;
   const heightScale = availableHeight / baseViewport.height;
   // 화면 맞춤은 페이지 전체가 뷰어 영역 안에 들어오도록 하고, 기본은 너비 기준으로 표시한다.
-  const baseScale = activePdfFitMode === 'screen' ? Math.min(widthScale, heightScale) : widthScale;
+  const baseScale = activePdfFitMode === 'actual'
+    ? 1
+    : (activePdfFitMode === 'screen' ? Math.min(widthScale, heightScale) : widthScale);
   const viewport = page.getViewport({ scale: baseScale * activePdfScale });
   if (renderToken !== activeViewerRenderToken || pdfDoc !== activePdfDocument) return;
   if (activePdfRenderTask) {
@@ -1652,7 +1654,7 @@ async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl)
   const zoomLabel = document.getElementById('viewer-pdf-zoom-label');
   if (zoomLabel) zoomLabel.textContent = Math.round(activePdfScale * 100) + '%';
   const resetBtn = document.getElementById('viewer-pdf-reset');
-  if (resetBtn) resetBtn.classList.toggle('active', activePdfScale === 1 && activePdfFitMode === 'width');
+  if (resetBtn) resetBtn.classList.toggle('active', activePdfFitMode === 'actual' && activePdfScale === 1);
   document.getElementById('viewer-pdf-fit-screen')?.classList.toggle('active', activePdfFitMode === 'screen' && activePdfScale === 1);
 }
 
@@ -1683,7 +1685,8 @@ async function setPdfViewerFit(mode) {
 
 async function resetPdfViewerZoom() {
   if (!activePdfDocument) return;
-  activePdfFitMode = 'width';
+  // 초기화는 화면 맞춤/너비 맞춤이 아닌 PDF 원본 크기(100%)로 되돌린다.
+  activePdfFitMode = 'actual';
   activePdfScale = 1;
   const el = getPdfViewerElements();
   try { await renderPdfViewerPage(el.canvas, el.label, el.prev, el.next, el.stage); }
