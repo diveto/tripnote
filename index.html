@@ -540,6 +540,89 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
   height: 100%;
 }
 
+/* Detail screens: restrained editorial surfaces */
+#screen-detail {
+  --detail-paper: #f7f5ef;
+  --detail-ink: #202923;
+  --detail-muted: #777d76;
+  --detail-line: #e5e1d8;
+  --detail-accent: #b45e43;
+  background: var(--detail-paper);
+}
+#screen-detail .day-bar-wrapper {
+  background: #fbfaf6;
+  border-bottom-color: var(--detail-line);
+  padding: 10px 16px;
+}
+#screen-detail .day-chip {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--detail-muted);
+  font-weight: 600;
+  min-width: 64px;
+}
+#screen-detail .day-chip.active {
+  background: #eee7df;
+  border-color: #e4d8cd;
+  color: var(--detail-accent);
+}
+#screen-detail .tab-content {
+  gap: 13px;
+}
+#screen-detail .timeline-actions .left > span:first-child {
+  color: var(--detail-ink) !important;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.25px;
+}
+#screen-detail .timeline-actions .left > span:last-child {
+  color: var(--detail-muted) !important;
+}
+#screen-detail .btn-action-sm {
+  background: #fbfaf6;
+  border: 1px solid var(--detail-line);
+  border-radius: 4px;
+  box-shadow: none;
+  color: var(--detail-muted);
+  font-weight: 600;
+}
+#screen-detail .btn-action-sm.primary {
+  background: var(--detail-accent);
+  border-color: var(--detail-accent);
+  color: #fffaf5;
+}
+#screen-detail .timeline-card {
+  background: #fbfaf6;
+  border: 1px solid var(--detail-line);
+  border-radius: 5px;
+  box-shadow: none;
+}
+#screen-detail .timeline-card.memo-card {
+  background: #f1eee5;
+  border-color: #e4dfd3;
+}
+#screen-detail .timeline-card.long-pressing {
+  border-color: var(--detail-accent);
+  box-shadow: 0 5px 14px rgba(65, 52, 42, .12);
+}
+#screen-detail .timeline-node {
+  box-shadow: 0 0 0 3px var(--detail-paper);
+}
+#screen-detail .timeline-rail-top,
+#screen-detail .timeline-rail-bottom,
+#screen-detail .distance-connector-line {
+  background: #d8d3c9;
+}
+#screen-detail .distance-badge {
+  background: transparent;
+  border-color: var(--detail-line);
+  border-radius: 4px;
+  box-shadow: none;
+  color: var(--detail-muted);
+}
+
 /* Detail navigation: quiet editorial line icons */
 .bottom-nav {
   background: #fbfaf6;
