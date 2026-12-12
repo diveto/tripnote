@@ -1651,8 +1651,9 @@ async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl)
   if (nextBtn) nextBtn.disabled = activePdfPage >= pdfDoc.numPages;
   const zoomLabel = document.getElementById('viewer-pdf-zoom-label');
   if (zoomLabel) zoomLabel.textContent = Math.round(activePdfScale * 100) + '%';
-  const resetBtn = document.getElementById('viewer-pdf-reset');
-  if (resetBtn) resetBtn.classList.toggle('active', activePdfScale === 1 && activePdfFitMode === 'screen');
+  // 초기화는 일회성 동작 버튼이므로 활성 상태를 표시하지 않고,
+  // 현재 보기 모드인 화면 맞춤 버튼만 활성화한다.
+  document.getElementById('viewer-pdf-reset')?.classList.remove('active');
   document.getElementById('viewer-pdf-fit-screen')?.classList.toggle('active', activePdfFitMode === 'screen' && activePdfScale === 1);
 }
 
