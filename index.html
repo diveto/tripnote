@@ -279,10 +279,10 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 .category-chooser-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .category-choice-card { background: var(--gray-100); border: 1.5px solid var(--gray-200); border-radius: 16px; padding: 18px 14px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; cursor: pointer; transition: all 0.15s; }
 .category-choice-card:active { transform: scale(0.97); background: var(--primary-light); border-color: var(--primary); }
-.category-choice-icon { width: 30px; height: 30px; margin-bottom: 2px; color: #626b62; display: flex; align-items: center; justify-content: center; }
-.category-choice-icon svg { width: 28px; height: 28px; stroke: currentColor; fill: none; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
-.category-icon-inline { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; margin-right: 4px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.cat-tag-pill { display: inline-flex; align-items: center; }
+.category-choice-icon { width: 34px; height: 34px; margin-bottom: 2px; color: #626b62; display: flex; align-items: center; justify-content: center; }
+.category-choice-icon svg { width: 30px; height: 30px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.category-icon-inline { width: 17px; height: 17px; display: inline-block; vertical-align: -4px; margin-right: 5px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.cat-tag-pill { display: inline-flex; align-items: center; gap: 1px; }
 .category-choice-title { font-size: 15px; font-weight: 800; color: var(--dark); }
 .category-choice-desc { font-size: 11px; color: var(--gray-600); line-height: 1.3; }
 
@@ -369,7 +369,8 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 .print-item-num { width: 20px; height: 20px; border-radius: 50%; background: #22a894; color: #ffffff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
 .print-item-memo-dot { width: 20px; text-align: center; font-size: 13px; flex-shrink: 0; margin-top: 1px; }
 .print-item-body { flex: 1; min-width: 0; }
-.print-item-title { font-size: 13.5px; font-weight: 800; color: #111827; }
+.print-item-title { font-size: 13.5px; font-weight: 800; color: #111827; display: flex; align-items: center; gap: 3px; }
+.print-item-title .category-icon-inline { width: 17px; height: 17px; margin-right: 2px; vertical-align: middle; }
 .print-item-meta { font-size: 11.5px; color: #4b5563; margin-top: 2px; }
 .print-item-note { font-size: 11.5px; color: #1f2937; background: #f9fafb; border-left: 2.5px solid #9ca3af; padding: 4px 8px; margin-top: 4px; border-radius: 4px; white-space: pre-wrap; }
 
@@ -1205,12 +1206,12 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
     <div class="modal-body">
       <div class="category-chooser-grid">
         <div class="category-choice-card" onclick="selectCategoryToAdd('flight')">
-          <div class="category-choice-icon"><svg viewBox="0 0 24 24"><path d="m17.8 19.2-1.8-8.2 3.5-3.5a2.1 2.1 0 0 0-3-3L13 8 4.8 6.2c-.5-.1-1 .1-1.2.6l-.4.8c-.2.4-.1.9.2 1.2l5.6 3.8-3.4 3.4-2.1-.7-.9.9 2.8 2.8.9-.9-.7-2.1 3.4-3.4 3.8 5.6c.3.3.8.4 1.2.2l.8-.4c.5-.2.7-.7.6-1.2Z"/></svg></div>
+          <div class="category-choice-icon"><svg viewBox="0 0 24 24"><path d="M2.5 14.5 9 13l4.5 7 2-.5-1.5-7 5.5-2.5c1.3-.6 2-1.5 1.5-2.5-.5-1-1.6-1.1-2.8-.6l-6 2-5-5.5-2 .5 3 6.5-5.8 2.1c-1.2.4-1.8 1.2-1.4 2.1.3.8 1.2 1.2 2.5.9Z"/></svg></div>
           <div class="category-choice-title">비행기</div>
           <div class="category-choice-desc">편명 조회, 출발/도착 공항 및 시각</div>
         </div>
         <div class="category-choice-card" onclick="selectCategoryToAdd('hotel')">
-          <div class="category-choice-icon"><svg viewBox="0 0 24 24"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9M6 13h15"/></svg></div>
+          <div class="category-choice-icon"><svg viewBox="0 0 24 24"><path d="M3 20V5M3 16h18v4M3 11h18a2 2 0 0 1 2 2v7M7 11V8a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3M3 16V9a2 2 0 0 1 2-2h2"/></svg></div>
           <div class="category-choice-title">숙소</div>
           <div class="category-choice-desc">체크인/아웃, 숙박일수, 조식·짐보관</div>
         </div>
@@ -1220,7 +1221,7 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
           <div class="category-choice-desc">관광지, 맛집, 카페, 쇼핑, 일반 장소</div>
         </div>
         <div class="category-choice-card" onclick="selectCategoryToAdd('memo')">
-          <div class="category-choice-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z M14 2v6h6M8 13h8m-8 4h6"/></svg></div>
+          <div class="category-choice-icon"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z M14 3v6h6M8 13h8m-8 4h6"/></svg></div>
           <div class="category-choice-title">메모</div>
           <div class="category-choice-desc">이동 팁, 예약번호, 간단한 메모</div>
         </div>
@@ -1242,7 +1243,7 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
         <input type="hidden" id="place-subtype" value="place">
         <div class="place-type-chips" id="place-type-chips">
           <button type="button" class="place-type-pill active" data-ptype="place" onclick="selectPlaceSubtype('place')"><svg class="category-icon-inline" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>장소</button>
-          <button type="button" class="place-type-pill" data-ptype="spot" onclick="selectPlaceSubtype('spot')"><svg class="category-icon-inline" viewBox="0 0 24 24"><path d="M3 22h18M6 18v-7m4 7v-7m4 7v-7m4 7v-7M4 7h16l-8-5-8 5Z"/></svg>관광</button>
+          <button type="button" class="place-type-pill" data-ptype="spot" onclick="selectPlaceSubtype('spot')"><svg class="category-icon-inline" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-7h6v7M3 9h18M8 9V6m8 3V6"/></svg>관광</button>
           <button type="button" class="place-type-pill" data-ptype="food" onclick="selectPlaceSubtype('food')"><svg class="category-icon-inline" viewBox="0 0 24 24"><path d="M3 3v7a3 3 0 0 0 6 0V3M6 3v18M16 3v18m0-18c3 2 4 5 4 8h-4"/></svg>맛집</button>
           <button type="button" class="place-type-pill" data-ptype="cafe" onclick="selectPlaceSubtype('cafe')"><svg class="category-icon-inline" viewBox="0 0 24 24"><path d="M4 8h13v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8Zm13 2h2a2 2 0 1 1 0 4h-2M7 4c-1 1 1 2 0 3m4-3c-1 1 1 2 0 3"/></svg>카페</button>
           <button type="button" class="place-type-pill" data-ptype="shopping" onclick="selectPlaceSubtype('shopping')"><svg class="category-icon-inline" viewBox="0 0 24 24"><path d="M4 8h16l-1 13H5L4 8Z M9 9V6a3 3 0 0 1 6 0v3"/></svg>쇼핑</button>
@@ -5390,7 +5391,7 @@ function renderPrintOverview(scope = 'all') {
           row.innerHTML = `
             <div class="print-item-num">${stepNum++}</div>
             <div class="print-item-body">
-              <div class="print-item-title">[${escapeHtmlString(catLabel)}] ${escapeHtmlString(item.name)}</div>
+              <div class="print-item-title">${getCategoryIconSvg(item.cat || "place")} [${escapeHtmlString(catLabel)}] ${escapeHtmlString(item.name)}</div>
               ${metaParts.length > 0 ? `<div class="print-item-meta">${escapeHtmlString(metaParts.join(' · '))}</div>` : ''}
               ${item.notes ? `<div class="print-item-note">${escapeHtmlString(item.notes)}</div>` : ''}
             </div>
