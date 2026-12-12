@@ -1615,8 +1615,8 @@ async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl)
   const page = await pdfDoc.getPage(activePdfPage);
   const baseViewport = page.getViewport({ scale: 1 });
   const wrap = document.getElementById('viewer-pdf-canvas-wrap');
-  // stageEl의 실제 내부 너비를 기준으로 계산해 초기 렌더링에서도 가로폭을 정확히 채운다.
-  const availableWidth = Math.max(240, stageEl.clientWidth - 32);
+  // PDF 창을 표시한 뒤 측정한 실제 캔버스 영역 너비를 기준으로 가로폭을 맞춘다.
+  const availableWidth = Math.max(240, (wrap || stageEl).clientWidth - 24);
   const widthScale = availableWidth / baseViewport.width;
   // 최초 표시와 화면 맞춤은 모두 뷰어의 가로폭에 맞춘다. 세로로 긴 문서는 스크롤로 확인한다.
   const baseScale = widthScale;
@@ -2661,6 +2661,10 @@ async function renderActiveViewerAttachment() {
     pdfWrap.appendChild(canvasWrap);
     stageEl.appendChild(pdfWrap);
 
+    // 숨겨진 상태의 너비(0px)로 렌더링하지 않도록 PDF 창을 먼저 표시하고 레이아웃을 확정한다.
+    document.getElementById('modal-attachment-viewer').classList.add('active');
+    await new Promise(resolve => requestAnimationFrame(resolve));
+
     try {
       const pdfjs = await loadPdfJs();
       const loadingTask = pdfjs.getDocument({ data: dataUrlToUint8Array(rec.dataUrl) });
@@ -2670,13 +2674,8 @@ async function renderActiveViewerAttachment() {
         return;
       }
       activePdfDocument = pdfDoc;
-      await renderPdfViewerPage(
-        canvas,
-        document.getElementById('viewer-pdf-page-label'),
-        document.getElementById('viewer-pdf-prev'),
-        document.getElementById('viewer-pdf-next'),
-        stageEl
-      );
+      // 최초 표시도 화면 맞춤 버튼과 동일한 동작으로 렌더링한다.
+      await setPdfViewerFit('width');
     } catch (error) {
       if (renderToken !== activeViewerRenderToken) return;
       const errorBox = document.createElement('div');
