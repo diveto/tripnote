@@ -778,7 +778,169 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
   #screen-home .home-add-trip-card { transition: none; }
 }
 
-  </style>
+  
+/* ================= TripNote Editorial Budget Redesign ================= */
+#screen-detail #tab-budget {
+  --budget-paper: #f7f5ef;
+  --budget-surface: #fbfaf6;
+  --budget-ink: #202923;
+  --budget-muted: #777d76;
+  --budget-line: #e5e1d8;
+  --budget-accent: #b45e43;
+  color: var(--budget-ink);
+}
+#screen-detail #tab-budget .budget-day-bar {
+  gap: 7px;
+  padding: 2px 0 5px;
+}
+#screen-detail #tab-budget .budget-day-pill {
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: transparent;
+  border: 1px solid var(--budget-line);
+  color: var(--budget-muted);
+  font-weight: 600;
+  box-shadow: none;
+}
+#screen-detail #tab-budget .budget-day-pill.active {
+  background: #eee9df;
+  border-color: #ded5c8;
+  color: var(--budget-accent);
+}
+#screen-detail #tab-budget .budget-summary-card {
+  padding: 17px 18px;
+  border-radius: 5px;
+  background: #eee9df;
+  border: 1px solid #e3ddd2;
+  color: var(--budget-ink);
+  box-shadow: none;
+}
+#screen-detail #tab-budget #budget-scope-label {
+  color: var(--budget-muted);
+  opacity: 1 !important;
+  letter-spacing: .1px;
+}
+#screen-detail #tab-budget .budget-krw {
+  margin: 6px 0 9px;
+  color: var(--budget-accent);
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -.8px;
+}
+#screen-detail #tab-budget .budget-meta {
+  color: var(--budget-muted);
+  opacity: 1;
+  font-size: 11px;
+}
+#screen-detail #tab-budget #budget-curr-rate {
+  color: var(--budget-accent);
+  text-decoration: none !important;
+  font-weight: 650;
+}
+#screen-detail #tab-budget .budget-stats-card {
+  padding: 14px 15px;
+  gap: 12px;
+  background: var(--budget-surface);
+  border: 1px solid var(--budget-line);
+  border-radius: 5px;
+  box-shadow: none;
+}
+#screen-detail #tab-budget .budget-stats-head {
+  color: var(--budget-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+#screen-detail #tab-budget .budget-cat-name,
+#screen-detail #tab-budget .budget-cat-amt {
+  color: var(--budget-ink);
+}
+#screen-detail #tab-budget .budget-cat-pct {
+  color: var(--budget-muted);
+}
+#screen-detail #tab-budget .budget-stacked-bar {
+  height: 7px;
+  border-radius: 2px;
+  background: #e9e5dc;
+  gap: 1px;
+}
+#screen-detail #tab-budget .budget-stacked-seg {
+  filter: saturate(.72);
+}
+#screen-detail #tab-budget #budget-list-heading {
+  color: var(--budget-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 19px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.3px;
+}
+#screen-detail #tab-budget .btn-action-sm {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 4px;
+  box-shadow: none;
+  font-weight: 600;
+}
+#screen-detail #tab-budget .btn-action-sm.primary {
+  background: var(--budget-accent);
+  border-color: var(--budget-accent);
+  color: #fffaf5;
+}
+#screen-detail #tab-budget #expense-list {
+  gap: 0 !important;
+  background: var(--budget-surface);
+  border-top: 1px solid var(--budget-line);
+}
+#screen-detail #tab-budget .budget-expense-row {
+  padding: 13px 3px;
+  border: 0;
+  border-bottom: 1px solid var(--budget-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#screen-detail #tab-budget .budget-expense-row.editable:active {
+  background: #f1eee7;
+}
+#screen-detail #tab-budget .budget-linked-tag {
+  color: #806b5e;
+  background: #f1eee7;
+  border: 1px solid #e5ded2;
+  border-radius: 3px;
+}
+#screen-detail #tab-budget .budget-day-tag {
+  color: var(--budget-accent);
+  background: #f3e9e2;
+  border-radius: 3px;
+}
+#screen-detail #tab-budget .budget-expense-row,
+#screen-detail #tab-budget .budget-expense-row * {
+  transition: color .15s ease, background-color .15s ease;
+}
+#modal-expense .modal-sheet {
+  border-radius: 8px 8px 0 0;
+}
+#modal-expense .modal-head {
+  background: #fbfaf6;
+  border-bottom-color: #e5e1d8;
+}
+#modal-expense .modal-head h3 {
+  color: #202923;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 600;
+}
+#modal-expense .modal-foot {
+  background: #fbfaf6;
+  border-top-color: #e5e1d8;
+}
+#modal-expense .btn-primary {
+  background: #b45e43;
+  border-color: #b45e43;
+}
+#modal-expense #expense-modal-preview {
+  color: #b45e43 !important;
+}
+
+</style>
 </head>
 <body>
 <div id="app-container">
