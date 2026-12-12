@@ -229,7 +229,7 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 .viewer-pdf-toolbar button { min-width: 30px; height: 34px; padding: 5px 7px; flex: 0 0 auto; border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; background: rgba(255,255,255,0.12); color: #fff; font-size: 12px; font-weight: 700; }
 .viewer-pdf-toolbar button:disabled { opacity: .35; }
 .viewer-pdf-page-label { min-width: 42px; text-align: center; color: #fff; font-size: 12px; font-weight: 700; }
-.viewer-pdf-fit-screen { min-width: 58px !important; padding-inline: 6px !important; font-size: 11px !important; }
+.viewer-pdf-fit-width { min-width: 58px !important; padding-inline: 6px !important; font-size: 11px !important; }
 .viewer-pdf-canvas-wrap { width: 100%; flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-start; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; }
 .viewer-pdf-canvas { display: block; max-width: none; flex: none; background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.28); touch-action: pan-x pan-y; }
 .viewer-pdf-zoom-label { min-width: 48px; color: #fff; font-size: 11px; font-weight: 800; text-align: center; }
@@ -1616,11 +1616,9 @@ async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl)
   const baseViewport = page.getViewport({ scale: 1 });
   const wrap = document.getElementById('viewer-pdf-canvas-wrap');
   const availableWidth = Math.max(240, (wrap || stageEl).clientWidth - 24);
-  const availableHeight = Math.max(240, stageEl.clientHeight - 112);
   const widthScale = availableWidth / baseViewport.width;
-  const heightScale = availableHeight / baseViewport.height;
-  // 화면 맞춤은 페이지 전체가 뷰어 영역 안에 들어오도록 하고, 기본은 너비 기준으로 표시한다.
-  const baseScale = activePdfFitMode === 'screen' ? Math.min(widthScale, heightScale) : widthScale;
+  // 최초 표시와 화면 맞춤은 모두 뷰어의 가로폭에 맞춘다. 세로로 긴 문서는 스크롤로 확인한다.
+  const baseScale = widthScale;
   const viewport = page.getViewport({ scale: baseScale * activePdfScale });
   if (renderToken !== activeViewerRenderToken || pdfDoc !== activePdfDocument) return;
   if (activePdfRenderTask) {
@@ -1651,10 +1649,7 @@ async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl)
   if (nextBtn) nextBtn.disabled = activePdfPage >= pdfDoc.numPages;
   const zoomLabel = document.getElementById('viewer-pdf-zoom-label');
   if (zoomLabel) zoomLabel.textContent = Math.round(activePdfScale * 100) + '%';
-  // 초기화는 일회성 동작 버튼이므로 활성 상태를 표시하지 않고,
-  // 현재 보기 모드인 화면 맞춤 버튼만 활성화한다.
-  document.getElementById('viewer-pdf-reset')?.classList.remove('active');
-  document.getElementById('viewer-pdf-fit-screen')?.classList.toggle('active', activePdfFitMode === 'screen' && activePdfScale === 1);
+  document.getElementById('viewer-pdf-fit-width')?.classList.toggle('active', activePdfScale === 1);
 }
 
 async function changePdfViewerPage(delta) {
@@ -1675,21 +1670,11 @@ async function changePdfViewerZoom(delta) {
 
 async function setPdfViewerFit(mode) {
   if (!activePdfDocument) return;
-  activePdfFitMode = mode === 'screen' ? 'screen' : 'width';
+  activePdfFitMode = 'width';
   activePdfScale = 1;
   const el = getPdfViewerElements();
   try { await renderPdfViewerPage(el.canvas, el.label, el.prev, el.next, el.stage); }
   catch (e) { showToast('PDF 화면 맞춤 중 오류가 발생했습니다.', 'error'); }
-}
-
-async function resetPdfViewerZoom() {
-  if (!activePdfDocument) return;
-  // 초기화는 PDF 전체 페이지가 화면에 들어오는 화면 맞춤 배율로 되돌린다.
-  activePdfFitMode = 'screen';
-  activePdfScale = 1;
-  const el = getPdfViewerElements();
-  try { await renderPdfViewerPage(el.canvas, el.label, el.prev, el.next, el.stage); }
-  catch (e) { showToast('PDF 확대/축소 초기화 중 오류가 발생했습니다.', 'error'); }
 }
 
 function wrapScrollLeft() {
@@ -2645,7 +2630,7 @@ async function renderActiveViewerAttachment() {
     activePdfDocument = null;
     activePdfPage = 1;
     activePdfScale = 1;
-    activePdfFitMode = 'screen';
+    activePdfFitMode = 'width';
     pdfPinchStartDistance = 0;
     pdfLastTapAt = 0;
     const pdfWrap = document.createElement('div');
@@ -2660,8 +2645,7 @@ async function renderActiveViewerAttachment() {
       <button type="button" onclick="changePdfViewerZoom(-0.2)" aria-label="축소">－</button>
       <span id="viewer-pdf-zoom-label" class="viewer-pdf-zoom-label">100%</span>
       <button type="button" onclick="changePdfViewerZoom(0.2)" aria-label="확대">＋</button>
-      <button type="button" id="viewer-pdf-reset" onclick="resetPdfViewerZoom()" aria-label="배율 초기화">↺</button>
-      <button type="button" id="viewer-pdf-fit-screen" class="viewer-pdf-fit-screen" onclick="setPdfViewerFit('screen')">화면 맞춤</button>
+      <button type="button" id="viewer-pdf-fit-width" class="viewer-pdf-fit-width" onclick="setPdfViewerFit('width')">가로폭 맞춤</button>
     `;
     pdfWrap.appendChild(toolbar);
 
