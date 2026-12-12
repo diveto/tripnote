@@ -525,9 +525,19 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
   padding-left: 16px;
 }
 #screen-home .quick-icon {
-  font-size: 18px;
-  filter: grayscale(1);
-  opacity: .78;
+  width: 21px;
+  height: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 21px;
+  color: var(--home-muted);
+  opacity: .9;
+}
+#screen-home .quick-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 #screen-home .quick-text h4 {
   color: var(--home-ink);
@@ -684,14 +694,24 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 
       <div class="quick-bar">
         <div class="quick-item" onclick="openQuickRateModal()">
-          <div class="quick-icon">💱</div>
+          <div class="quick-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+              <path d="M7 9h.01M17 15h.01M12 8v8m3-5.5c-.6-.6-1.4-.9-2.4-.9-1.5 0-2.6.8-2.6 1.9s1.1 1.5 2.6 1.5 2.4.6 2.4 1.6-1.1 1.9-2.6 1.9c-1 0-1.9-.3-2.5-.9"></path>
+            </svg>
+          </div>
           <div class="quick-text">
             <h4>실시간 간이 환율</h4>
             <p>여행지 통화 즉시 계산</p>
           </div>
         </div>
         <div class="quick-item" onclick="openMasterChecklistModal()">
-          <div class="quick-icon">🧳</div>
+          <div class="quick-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 5.5h6a2 2 0 0 1 2 2v12H7v-12a2 2 0 0 1 2-2Z"></path>
+              <path d="M10 5.5V4a2 2 0 0 1 2-2h0a2 2 0 0 1 2 2v1.5M10 10h4m-4 4h4m-4 4h4"></path>
+            </svg>
+          </div>
           <div class="quick-text">
             <h4>상시 준비물</h4>
             <p>여권, 유심, 비상약 체크</p>
