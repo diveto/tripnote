@@ -6,8 +6,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f7f5ef",
-  "theme_color": "#f7f5ef",
+  "background_color": "#eee9df",
+  "theme_color": "#eee9df",
   "lang": "ko",
   "categories": [
     "travel",
