@@ -1608,6 +1608,9 @@ async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl)
   if (!activePdfDocument || !canvas || !stageEl) return;
   const renderToken = ++activeViewerRenderToken;
   const pdfDoc = activePdfDocument;
+  const pdfPageBeforeRender = activePdfPage;
+  const previousScrollLeft = wrapScrollLeft();
+  const previousScrollTop = wrapScrollTop();
   const page = await pdfDoc.getPage(activePdfPage);
   const baseViewport = page.getViewport({ scale: 1 });
   const wrap = document.getElementById('viewer-pdf-canvas-wrap');
@@ -1615,8 +1618,8 @@ async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl)
   const availableHeight = Math.max(240, stageEl.clientHeight - 112);
   const widthScale = availableWidth / baseViewport.width;
   const heightScale = availableHeight / baseViewport.height;
-  const fitScale = activePdfFitMode === 'actual' ? 1 : (activePdfFitMode === 'page' ? Math.min(widthScale, heightScale) : widthScale);
-  const viewport = page.getViewport({ scale: fitScale * activePdfScale });
+  // 최초 표시 배율은 가독성을 위해 너비 기준으로 잡고, 이후 확대/축소는 이 배율에 대한 상대 배율로 적용한다.
+  const viewport = page.getViewport({ scale: widthScale * activePdfScale });
   if (renderToken !== activeViewerRenderToken || pdfDoc !== activePdfDocument) return;
   if (activePdfRenderTask) {
     try { activePdfRenderTask.cancel(); await activePdfRenderTask.promise; } catch (e) {}
@@ -1629,7 +1632,13 @@ async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl)
   canvas.height = Math.floor(viewport.height * dpr);
   canvas.style.width = Math.floor(viewport.width) + 'px';
   canvas.style.height = Math.floor(viewport.height) + 'px';
-  if (wrap) { wrap.scrollLeft = 0; wrap.scrollTop = 0; }
+  if (wrap && activePdfPage === pdfPageBeforeRender) {
+    wrap.scrollLeft = previousScrollLeft;
+    wrap.scrollTop = previousScrollTop;
+  } else if (wrap) {
+    wrap.scrollLeft = 0;
+    wrap.scrollTop = 0;
+  }
   const renderTask = page.render({ canvasContext: context, viewport, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null });
   activePdfRenderTask = renderTask;
   try { await renderTask.promise; }
@@ -1640,10 +1649,8 @@ async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl)
   if (nextBtn) nextBtn.disabled = activePdfPage >= pdfDoc.numPages;
   const zoomLabel = document.getElementById('viewer-pdf-zoom-label');
   if (zoomLabel) zoomLabel.textContent = Math.round(activePdfScale * 100) + '%';
-  document.getElementById('viewer-pdf-fit-width')?.classList.toggle('active', activePdfFitMode === 'width' && activePdfScale === 1);
-  document.getElementById('viewer-pdf-fit-page')?.classList.toggle('active', activePdfFitMode === 'page' && activePdfScale === 1);
   const resetBtn = document.getElementById('viewer-pdf-reset');
-  if (resetBtn) resetBtn.classList.toggle('active', activePdfFitMode === 'actual' && activePdfScale === 1);
+  if (resetBtn) resetBtn.classList.toggle('active', activePdfScale === 1);
 }
 
 async function changePdfViewerPage(delta) {
@@ -1656,24 +1663,26 @@ async function changePdfViewerPage(delta) {
 
 async function changePdfViewerZoom(delta) {
   if (!activePdfDocument) return;
-  activePdfFitMode = 'width';
-  activePdfScale = Math.max(0.6, Math.min(3, activePdfScale + delta));
+  activePdfScale = Math.max(0.5, Math.min(4, activePdfScale + delta));
   const el = getPdfViewerElements();
   try { await renderPdfViewerPage(el.canvas, el.label, el.prev, el.next, el.stage); }
   catch (e) { showToast('PDF 확대/축소 중 오류가 발생했습니다.', 'error'); }
 }
 
-async function setPdfViewerFit(mode) {
+async function resetPdfViewerZoom() {
   if (!activePdfDocument) return;
-  activePdfFitMode = mode === 'page' ? 'page' : (mode === 'actual' ? 'actual' : 'width');
   activePdfScale = 1;
   const el = getPdfViewerElements();
   try { await renderPdfViewerPage(el.canvas, el.label, el.prev, el.next, el.stage); }
-  catch (e) { showToast('PDF 화면 맞춤 중 오류가 발생했습니다.', 'error'); }
+  catch (e) { showToast('PDF 확대/축소 초기화 중 오류가 발생했습니다.', 'error'); }
 }
 
-function resetPdfViewerZoom() {
-  setPdfViewerFit('actual');
+function wrapScrollLeft() {
+  return document.getElementById('viewer-pdf-canvas-wrap')?.scrollLeft || 0;
+}
+
+function wrapScrollTop() {
+  return document.getElementById('viewer-pdf-canvas-wrap')?.scrollTop || 0;
 }
 
 function bindPdfViewerGestures(canvasWrap) {
@@ -1688,7 +1697,6 @@ function bindPdfViewerGestures(canvasWrap) {
       );
       pdfPinchStartScale = activePdfScale;
       pdfGestureStartScale = activePdfScale;
-      activePdfFitMode = 'width';
     }
   }, { passive: false });
   canvasWrap.addEventListener('touchmove', (event) => {
@@ -1711,7 +1719,6 @@ function bindPdfViewerGestures(canvasWrap) {
       const now = Date.now();
       if (now - pdfLastTapAt < 280) {
         event.preventDefault();
-        activePdfFitMode = 'width';
         activePdfScale = activePdfScale > 1.15 ? 1 : 1.8;
         const el = getPdfViewerElements();
         renderPdfViewerPage(el.canvas, el.label, el.prev, el.next, el.stage).catch(() => {});
@@ -2638,9 +2645,7 @@ async function renderActiveViewerAttachment() {
       <button type="button" onclick="changePdfViewerZoom(-0.2)" aria-label="축소">－</button>
       <span id="viewer-pdf-zoom-label" class="viewer-pdf-zoom-label">100%</span>
       <button type="button" onclick="changePdfViewerZoom(0.2)" aria-label="확대">＋</button>
-      <button type="button" id="viewer-pdf-fit-width" onclick="setPdfViewerFit('width')">너비</button>
-      <button type="button" id="viewer-pdf-fit-page" onclick="setPdfViewerFit('page')">페이지</button>
-      <button type="button" id="viewer-pdf-reset" onclick="resetPdfViewerZoom()">초기화</button>
+      <button type="button" id="viewer-pdf-reset" onclick="resetPdfViewerZoom()" aria-label="배율 초기화">↺</button>
     `;
     pdfWrap.appendChild(toolbar);
 
