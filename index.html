@@ -1590,6 +1590,7 @@ let pdfPinchStartDistance = 0;
 let pdfPinchStartScale = 1;
 let pdfLastTapAt = 0;
 let pdfGestureStartScale = 1;
+let activePdfRenderTask = null;
 
 function getPdfViewerElements() {
   return {
@@ -1616,6 +1617,12 @@ async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl)
   const heightScale = availableHeight / baseViewport.height;
   const fitScale = activePdfFitMode === 'page' ? Math.min(widthScale, heightScale) : widthScale;
   const viewport = page.getViewport({ scale: fitScale * activePdfScale });
+  if (renderToken !== activeViewerRenderToken || pdfDoc !== activePdfDocument) return;
+  if (activePdfRenderTask) {
+    try { activePdfRenderTask.cancel(); await activePdfRenderTask.promise; } catch (e) {}
+    activePdfRenderTask = null;
+  }
+  if (renderToken !== activeViewerRenderToken || pdfDoc !== activePdfDocument) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const context = canvas.getContext('2d', { alpha: false });
   canvas.width = Math.floor(viewport.width * dpr);
@@ -1623,7 +1630,10 @@ async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl)
   canvas.style.width = Math.floor(viewport.width) + 'px';
   canvas.style.height = Math.floor(viewport.height) + 'px';
   if (wrap) { wrap.scrollLeft = 0; wrap.scrollTop = 0; }
-  await page.render({ canvasContext: context, viewport, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null }).promise;
+  const renderTask = page.render({ canvasContext: context, viewport, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null });
+  activePdfRenderTask = renderTask;
+  try { await renderTask.promise; }
+  finally { if (activePdfRenderTask === renderTask) activePdfRenderTask = null; }
   if (renderToken !== activeViewerRenderToken || pdfDoc !== activePdfDocument) return;
   if (pageLabel) pageLabel.textContent = activePdfPage + ' / ' + pdfDoc.numPages;
   if (prevBtn) prevBtn.disabled = activePdfPage <= 1;
