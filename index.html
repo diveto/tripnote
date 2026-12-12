@@ -229,8 +229,10 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 .viewer-pdf-toolbar button { min-width: 38px; padding: 7px 10px; border: 1px solid rgba(255,255,255,0.22); border-radius: 8px; background: rgba(255,255,255,0.12); color: #fff; font-size: 12px; font-weight: 700; }
 .viewer-pdf-toolbar button:disabled { opacity: .35; }
 .viewer-pdf-page-label { min-width: 76px; text-align: center; color: #fff; font-size: 12px; font-weight: 700; }
-.viewer-pdf-canvas-wrap { width: 100%; flex: 1; display: flex; justify-content: center; align-items: flex-start; overflow: auto; }
-.viewer-pdf-canvas { display: block; max-width: 100%; height: auto; background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.28); }
+.viewer-pdf-canvas-wrap { width: 100%; flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-start; overflow: auto; overscroll-behavior: contain; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; }
+.viewer-pdf-canvas { display: block; max-width: none; flex: none; background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.28); touch-action: pan-x pan-y; }
+.viewer-pdf-zoom-label { min-width: 48px; color: #fff; font-size: 11px; font-weight: 800; text-align: center; }
+.viewer-pdf-toolbar button.active { background: var(--primary); border-color: var(--primary); color: #073b34; }
 
 .fab-add-btn { position: fixed; bottom: calc(80px + var(--safe-bottom)); right: max(20px, calc(50vw - 220px)); width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: var(--white); border: none; font-size: 28px; font-weight: 400; box-shadow: 0 6px 20px rgba(43,203,179,0.45); cursor: pointer; z-index: 45; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; }
 .fab-add-btn:active { transform: scale(0.92); }
@@ -1583,12 +1585,36 @@ function dataUrlToUint8Array(dataUrl) {
   return bytes;
 }
 
+let activePdfFitMode = 'width';
+let pdfPinchStartDistance = 0;
+let pdfPinchStartScale = 1;
+let pdfLastTapAt = 0;
+let pdfGestureStartScale = 1;
+
+function getPdfViewerElements() {
+  return {
+    canvas: document.getElementById('viewer-pdf-canvas'),
+    label: document.getElementById('viewer-pdf-page-label'),
+    prev: document.getElementById('viewer-pdf-prev'),
+    next: document.getElementById('viewer-pdf-next'),
+    stage: document.getElementById('viewer-stage'),
+    canvasWrap: document.getElementById('viewer-pdf-canvas-wrap'),
+    zoomLabel: document.getElementById('viewer-pdf-zoom-label')
+  };
+}
+
 async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl) {
-  if (!activePdfDocument || !canvas) return;
-  const page = await activePdfDocument.getPage(activePdfPage);
+  if (!activePdfDocument || !canvas || !stageEl) return;
+  const renderToken = ++activeViewerRenderToken;
+  const pdfDoc = activePdfDocument;
+  const page = await pdfDoc.getPage(activePdfPage);
   const baseViewport = page.getViewport({ scale: 1 });
-  const availableWidth = Math.max(240, stageEl.clientWidth - 32);
-  const fitScale = availableWidth / baseViewport.width;
+  const wrap = document.getElementById('viewer-pdf-canvas-wrap');
+  const availableWidth = Math.max(240, (wrap || stageEl).clientWidth - 24);
+  const availableHeight = Math.max(240, stageEl.clientHeight - 112);
+  const widthScale = availableWidth / baseViewport.width;
+  const heightScale = availableHeight / baseViewport.height;
+  const fitScale = activePdfFitMode === 'page' ? Math.min(widthScale, heightScale) : widthScale;
   const viewport = page.getViewport({ scale: fitScale * activePdfScale });
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const context = canvas.getContext('2d', { alpha: false });
@@ -1596,34 +1622,93 @@ async function renderPdfViewerPage(canvas, pageLabel, prevBtn, nextBtn, stageEl)
   canvas.height = Math.floor(viewport.height * dpr);
   canvas.style.width = Math.floor(viewport.width) + 'px';
   canvas.style.height = Math.floor(viewport.height) + 'px';
+  if (wrap) { wrap.scrollLeft = 0; wrap.scrollTop = 0; }
   await page.render({ canvasContext: context, viewport, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null }).promise;
-  if (pageLabel) pageLabel.textContent = activePdfPage + ' / ' + activePdfDocument.numPages;
+  if (renderToken !== activeViewerRenderToken || pdfDoc !== activePdfDocument) return;
+  if (pageLabel) pageLabel.textContent = activePdfPage + ' / ' + pdfDoc.numPages;
   if (prevBtn) prevBtn.disabled = activePdfPage <= 1;
-  if (nextBtn) nextBtn.disabled = activePdfPage >= activePdfDocument.numPages;
+  if (nextBtn) nextBtn.disabled = activePdfPage >= pdfDoc.numPages;
+  const zoomLabel = document.getElementById('viewer-pdf-zoom-label');
+  if (zoomLabel) zoomLabel.textContent = Math.round(activePdfScale * 100) + '%';
+  document.getElementById('viewer-pdf-fit-width')?.classList.toggle('active', activePdfFitMode === 'width' && activePdfScale === 1);
+  document.getElementById('viewer-pdf-fit-page')?.classList.toggle('active', activePdfFitMode === 'page' && activePdfScale === 1);
 }
 
 async function changePdfViewerPage(delta) {
   if (!activePdfDocument) return;
   activePdfPage = Math.max(1, Math.min(activePdfDocument.numPages, activePdfPage + delta));
-  const canvas = document.getElementById('viewer-pdf-canvas');
-  const label = document.getElementById('viewer-pdf-page-label');
-  const prev = document.getElementById('viewer-pdf-prev');
-  const next = document.getElementById('viewer-pdf-next');
-  const stage = document.getElementById('viewer-stage');
-  try { await renderPdfViewerPage(canvas, label, prev, next, stage); }
+  const el = getPdfViewerElements();
+  try { await renderPdfViewerPage(el.canvas, el.label, el.prev, el.next, el.stage); }
   catch (e) { showToast('PDF 페이지를 표시하지 못했습니다.', 'error'); }
 }
 
 async function changePdfViewerZoom(delta) {
   if (!activePdfDocument) return;
-  activePdfScale = Math.max(0.6, Math.min(2.5, activePdfScale + delta));
-  const canvas = document.getElementById('viewer-pdf-canvas');
-  const label = document.getElementById('viewer-pdf-page-label');
-  const prev = document.getElementById('viewer-pdf-prev');
-  const next = document.getElementById('viewer-pdf-next');
-  const stage = document.getElementById('viewer-stage');
-  try { await renderPdfViewerPage(canvas, label, prev, next, stage); }
+  activePdfFitMode = 'width';
+  activePdfScale = Math.max(0.6, Math.min(3, activePdfScale + delta));
+  const el = getPdfViewerElements();
+  try { await renderPdfViewerPage(el.canvas, el.label, el.prev, el.next, el.stage); }
   catch (e) { showToast('PDF 확대/축소 중 오류가 발생했습니다.', 'error'); }
+}
+
+async function setPdfViewerFit(mode) {
+  if (!activePdfDocument) return;
+  activePdfFitMode = mode === 'page' ? 'page' : 'width';
+  activePdfScale = 1;
+  const el = getPdfViewerElements();
+  try { await renderPdfViewerPage(el.canvas, el.label, el.prev, el.next, el.stage); }
+  catch (e) { showToast('PDF 화면 맞춤 중 오류가 발생했습니다.', 'error'); }
+}
+
+function resetPdfViewerZoom() {
+  setPdfViewerFit('width');
+}
+
+function bindPdfViewerGestures(canvasWrap) {
+  if (!canvasWrap || canvasWrap.dataset.gesturesBound === '1') return;
+  canvasWrap.dataset.gesturesBound = '1';
+  canvasWrap.addEventListener('touchstart', (event) => {
+    if (event.touches.length === 2) {
+      event.preventDefault();
+      pdfPinchStartDistance = Math.hypot(
+        event.touches[0].clientX - event.touches[1].clientX,
+        event.touches[0].clientY - event.touches[1].clientY
+      );
+      pdfPinchStartScale = activePdfScale;
+      pdfGestureStartScale = activePdfScale;
+      activePdfFitMode = 'width';
+    }
+  }, { passive: false });
+  canvasWrap.addEventListener('touchmove', (event) => {
+    if (event.touches.length !== 2 || !pdfPinchStartDistance) return;
+    event.preventDefault();
+    const distance = Math.hypot(
+      event.touches[0].clientX - event.touches[1].clientX,
+      event.touches[0].clientY - event.touches[1].clientY
+    );
+    const nextScale = Math.max(0.6, Math.min(3, pdfPinchStartScale * distance / pdfPinchStartDistance));
+    if (Math.abs(nextScale - activePdfScale) >= 0.04) {
+      activePdfScale = nextScale;
+      const el = getPdfViewerElements();
+      renderPdfViewerPage(el.canvas, el.label, el.prev, el.next, el.stage).catch(() => {});
+    }
+  }, { passive: false });
+  canvasWrap.addEventListener('touchend', (event) => {
+    if (event.touches.length < 2) pdfPinchStartDistance = 0;
+    if (event.changedTouches.length === 1 && event.touches.length === 0) {
+      const now = Date.now();
+      if (now - pdfLastTapAt < 280) {
+        event.preventDefault();
+        activePdfFitMode = 'width';
+        activePdfScale = activePdfScale > 1.15 ? 1 : 1.8;
+        const el = getPdfViewerElements();
+        renderPdfViewerPage(el.canvas, el.label, el.prev, el.next, el.stage).catch(() => {});
+        pdfLastTapAt = 0;
+      } else {
+        pdfLastTapAt = now;
+      }
+    }
+  }, { passive: false });
 }
 
 
@@ -2526,6 +2611,9 @@ async function renderActiveViewerAttachment() {
     activePdfDocument = null;
     activePdfPage = 1;
     activePdfScale = 1;
+    activePdfFitMode = 'width';
+    pdfPinchStartDistance = 0;
+    pdfLastTapAt = 0;
     const pdfWrap = document.createElement('div');
     pdfWrap.className = 'viewer-pdf-wrap';
 
@@ -2535,17 +2623,23 @@ async function renderActiveViewerAttachment() {
       <button type="button" id="viewer-pdf-prev" onclick="changePdfViewerPage(-1)" disabled>◀</button>
       <span id="viewer-pdf-page-label" class="viewer-pdf-page-label">불러오는 중…</span>
       <button type="button" id="viewer-pdf-next" onclick="changePdfViewerPage(1)" disabled>▶</button>
-      <button type="button" onclick="changePdfViewerZoom(-0.2)">－</button>
-      <button type="button" onclick="changePdfViewerZoom(0.2)">＋</button>
+      <button type="button" onclick="changePdfViewerZoom(-0.2)" aria-label="축소">－</button>
+      <span id="viewer-pdf-zoom-label" class="viewer-pdf-zoom-label">100%</span>
+      <button type="button" onclick="changePdfViewerZoom(0.2)" aria-label="확대">＋</button>
+      <button type="button" id="viewer-pdf-fit-width" onclick="setPdfViewerFit('width')">너비</button>
+      <button type="button" id="viewer-pdf-fit-page" onclick="setPdfViewerFit('page')">페이지</button>
+      <button type="button" onclick="resetPdfViewerZoom()">초기화</button>
     `;
     pdfWrap.appendChild(toolbar);
 
     const canvasWrap = document.createElement('div');
     canvasWrap.className = 'viewer-pdf-canvas-wrap';
+    canvasWrap.id = 'viewer-pdf-canvas-wrap';
     const canvas = document.createElement('canvas');
     canvas.id = 'viewer-pdf-canvas';
     canvas.className = 'viewer-pdf-canvas';
     canvasWrap.appendChild(canvas);
+    bindPdfViewerGestures(canvasWrap);
     pdfWrap.appendChild(canvasWrap);
     stageEl.appendChild(pdfWrap);
 
