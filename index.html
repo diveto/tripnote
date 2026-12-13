@@ -1648,30 +1648,47 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
       <h3>데이터 백업 및 복원</h3>
       <button class="modal-close" onclick="closeModal('modal-backup')">✕</button>
     </div>
-    <div class="modal-body">
-      <div id="backup-status-summary" style="background: var(--primary-light); color: var(--primary-dark); padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;">
+    <div class="modal-body backup-modal-body">
+      <div id="backup-status-summary" class="backup-status-summary">
         현재 저장된 데이터 확인 중...
       </div>
-      <div style="font-size: 13px; color: var(--gray-600); line-height: 1.5;">
-        작성한 여행 일정, 가계부, 준비물 및 첨부한 사진·PDF 데이터를 JSON 파일로 내보내거나 업로드하여 복원할 수 있습니다.
-      </div>
-      <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--dark); background: var(--gray-100); padding: 9px 12px; border-radius: 10px; border: 1px solid var(--gray-200); cursor: pointer;">
-        <input type="checkbox" id="backup-include-attachments" checked style="width: 16px; height: 16px; accent-color: var(--primary);">
-        <span>📎 첨부 사진 · PDF 바우처 데이터까지 함께 백업</span>
-      </label>
-      <div style="display: flex; flex-direction: column; gap: 8px;">
-        <button type="button" class="btn-full btn-primary" onclick="exportDataToFile()">📥 JSON 파일 내보내기 (다운로드)</button>
-        <button type="button" class="btn-full btn-sub" onclick="copyBackupJsonToClipboard()" style="border: 1px solid var(--gray-200);">📋 백업 JSON 클립보드 복사</button>
-      </div>
-      <div style="margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--gray-200);">
-        <label style="font-size: 12px; font-weight: 700; display: block;">1) JSON 파일 업로드로 복원</label>
-        <input type="file" id="backup-file-input" accept=".json,application/json,text/plain" onchange="importDataFromFile(event)" class="form-input" style="margin-top: 6px;">
-      </div>
-      <div style="margin-top: 4px;">
-        <label style="font-size: 12px; font-weight: 700; display: block;">2) JSON 텍스트 직접 붙여넣기 복원</label>
-        <textarea id="backup-json-paste" class="form-textarea" rows="3" placeholder='{"version":"1.4.0","trips":[...]} 형태의 JSON을 붙여넣으세요' style="margin-top: 6px; font-size: 12px;"></textarea>
-        <button type="button" class="btn-full btn-sub" onclick="importDataFromText()" style="margin-top: 6px; border: 1px solid var(--primary); color: var(--primary-dark);">♻️ 붙여넣은 JSON으로 복원하기</button>
-      </div>
+
+      <section class="backup-section">
+        <div class="backup-section-heading">
+          <span class="backup-section-kicker">BACKUP</span>
+          <h4>데이터 백업</h4>
+          <p>현재 여행과 준비물 데이터를 JSON 파일로 안전하게 보관합니다.</p>
+        </div>
+        <label class="backup-attachment-option">
+          <input type="checkbox" id="backup-include-attachments" checked>
+          <span><strong>첨부 사진 · PDF 포함</strong><small>일정에 연결된 첨부파일도 함께 저장합니다.</small></span>
+        </label>
+        <button type="button" class="btn-full btn-primary" onclick="exportDataToFile()">JSON 파일 내보내기</button>
+      </section>
+
+      <section class="backup-section backup-restore-section">
+        <div class="backup-section-heading">
+          <span class="backup-section-kicker">RESTORE</span>
+          <h4>백업 데이터 복원</h4>
+          <p>백업 JSON 파일을 선택해 기존 데이터를 복원합니다.</p>
+        </div>
+        <div class="backup-restore-warning">
+          <strong>복원 전 확인</strong>
+          <span>복원하면 현재 기기의 여행 데이터가 백업 파일의 내용으로 대체됩니다. 진행 전 현재 데이터도 백업해 두는 것을 권장합니다.</span>
+        </div>
+        <label class="backup-file-label" for="backup-file-input">JSON 백업 파일 선택</label>
+        <input type="file" id="backup-file-input" accept=".json,application/json,text/plain" onchange="importDataFromFile(event)" class="form-input">
+      </section>
+
+      <details class="backup-advanced">
+        <summary>다른 백업·복원 방법</summary>
+        <div class="backup-advanced-content">
+          <button type="button" class="btn-full btn-sub" onclick="copyBackupJsonToClipboard()">백업 JSON 클립보드 복사</button>
+          <label for="backup-json-paste">JSON 텍스트 붙여넣기</label>
+          <textarea id="backup-json-paste" class="form-textarea" rows="3" placeholder='{"version":"1.4.0","trips":[...]} 형태의 JSON을 붙여넣으세요'></textarea>
+          <button type="button" class="btn-full btn-sub" onclick="importDataFromText()">붙여넣은 JSON으로 복원</button>
+        </div>
+      </details>
     </div>
     <div class="modal-foot">
       <button class="btn-full btn-sub" onclick="closeModal('modal-backup')">닫기</button>
@@ -6936,13 +6953,22 @@ async function updateBackupStatusSummary() {
   if (!el) return;
   const trips = AppData.trips || [];
   let totalItems = 0;
+  const referencedIds = new Set();
   trips.forEach(t => {
     if (Array.isArray(t.days)) {
-      t.days.forEach(d => { totalItems += Array.isArray(d.items) ? d.items.length : 0; });
+      t.days.forEach(d => {
+        (Array.isArray(d.items) ? d.items : []).forEach(item => {
+          totalItems++;
+          (Array.isArray(item.attachments) ? item.attachments : []).forEach(att => {
+            if (att && att.id) referencedIds.add(att.id);
+          });
+        });
+      });
     }
   });
   const allAtts = await getAllAttachmentRecordsFromIdb();
-  el.textContent = `📊 현재 데이터: 여행 ${trips.length}개 · 세부 일정 ${totalItems}개 · 첨부파일 ${allAtts.length}개 · 상시 준비물 ${(masterChecklist || []).length}개`;
+  const backupAttachmentCount = allAtts.filter(rec => rec && referencedIds.has(rec.id)).length;
+  el.textContent = `현재 데이터 · 여행 ${trips.length}개 · 세부 일정 ${totalItems}개 · 백업 대상 첨부파일 ${backupAttachmentCount}개 · 상시 준비물 ${(masterChecklist || []).length}개`;
 }
 
 function openBackupModal() {
@@ -7032,12 +7058,19 @@ function normalizeImportedTrip(t) {
 
 async function applyBackupImport(imported) {
   let restoredAttCount = 0;
-  if (Array.isArray(imported.attachments)) {
-    for (const rec of imported.attachments) {
-      if (rec && rec.id && rec.dataUrl) {
-        const ok = await saveAttachmentRecordToIdb(rec);
-        if (ok) restoredAttCount++;
-      }
+  let failedAttCount = 0;
+  const importedAttachments = Array.isArray(imported.attachments) ? imported.attachments : [];
+  for (const rec of importedAttachments) {
+    if (!rec || !rec.id || !rec.dataUrl) {
+      failedAttCount++;
+      continue;
+    }
+    try {
+      const ok = await saveAttachmentRecordToIdb(rec);
+      if (ok) restoredAttCount++;
+      else failedAttCount++;
+    } catch (err) {
+      failedAttCount++;
     }
   }
 
@@ -7054,8 +7087,12 @@ async function applyBackupImport(imported) {
 
   let restoredItems = 0;
   AppData.trips.forEach(t => t.days.forEach(d => { restoredItems += (d.items ? d.items.length : 0); }));
-  const attNotice = restoredAttCount > 0 ? `, 첨부파일 ${restoredAttCount}개` : '';
-  showToast(`🎉 복원 완료! 여행 ${AppData.trips.length}개(일정 ${restoredItems}개${attNotice})가 복구되었습니다.`, 'success');
+  let message = `복원 완료! 여행 ${AppData.trips.length}개 · 세부 일정 ${restoredItems}개`;
+  if (importedAttachments.length > 0) {
+    message += ` · 첨부파일 ${restoredAttCount}/${importedAttachments.length}개 복원`;
+    if (failedAttCount > 0) message += ` (실패 ${failedAttCount}개)`;
+  }
+  showToast(message, failedAttCount > 0 ? 'error' : 'success');
 }
 
 async function restoreFromBackupJsonString(rawText) {
@@ -7236,6 +7273,27 @@ function loadSampleTokyoTrip() {
   renderHomeScreen();
   showToast('도쿄 샘플 여행이 로드되었습니다!');
 }
+
+/* Backup / restore modal */
+.backup-modal-body { gap: 14px; }
+.backup-status-summary { background: var(--primary-light); color: var(--primary-dark); padding: 12px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; line-height: 1.6; }
+.backup-section { display: flex; flex-direction: column; gap: 10px; padding: 15px; border: 1px solid var(--gray-200); border-radius: 15px; background: var(--white); }
+.backup-section-heading { display: flex; flex-direction: column; gap: 4px; }
+.backup-section-heading h4 { font-size: 16px; color: var(--dark); }
+.backup-section-heading p { font-size: 12px; color: var(--gray-600); line-height: 1.5; }
+.backup-section-kicker { color: var(--primary-dark); font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+.backup-attachment-option { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 11px; background: var(--gray-100); border: 1px solid var(--gray-200); cursor: pointer; }
+.backup-attachment-option input { width: 17px; height: 17px; accent-color: var(--primary); flex-shrink: 0; }
+.backup-attachment-option span { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--dark); }
+.backup-attachment-option small { color: var(--gray-600); font-size: 11px; font-weight: 400; }
+.backup-restore-warning { display: flex; flex-direction: column; gap: 4px; padding: 11px 12px; border-radius: 10px; background: #F7ECE7; color: #80503F; font-size: 11px; line-height: 1.5; }
+.backup-restore-warning strong { font-size: 12px; }
+.backup-file-label { font-size: 12px; font-weight: 700; color: var(--dark); }
+.backup-advanced { padding: 12px 13px; border: 1px solid var(--gray-200); border-radius: 12px; background: var(--gray-100); }
+.backup-advanced summary { color: var(--gray-800); font-size: 12px; font-weight: 700; cursor: pointer; }
+.backup-advanced-content { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; }
+.backup-advanced-content label { font-size: 12px; font-weight: 700; }
+.backup-advanced-content textarea { font-size: 12px; }
 
 /* ================= Core Utilities & Storage Loader ================= */
 function formatNumberWithCommas(val) {
