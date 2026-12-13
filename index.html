@@ -949,6 +949,73 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
   color: #b45e43 !important;
 }
 
+
+/* ================= Action Button Tone Unification ================= */
+:root {
+  --action-accent: #b45e43;
+  --action-accent-hover: #9f5039;
+  --action-accent-soft: #f3e9e3;
+  --action-accent-line: #e4d3c9;
+  --action-muted-bg: #f1efe9;
+  --action-muted-text: #6f716b;
+  --action-muted-line: #e4e1d9;
+}
+
+/* Primary actions: save, add, apply, send */
+.btn-full.btn-primary,
+#screen-detail .btn-action-sm.primary,
+.btn-create-primary {
+  background: var(--action-accent);
+  border: 1px solid var(--action-accent);
+  color: #fffaf6;
+  box-shadow: none;
+  transition: background-color .16s ease, border-color .16s ease, transform .12s ease;
+}
+.btn-full.btn-primary:hover,
+#screen-detail .btn-action-sm.primary:hover,
+.btn-create-primary:hover {
+  background: var(--action-accent-hover);
+  border-color: var(--action-accent-hover);
+}
+.btn-full.btn-primary:active,
+#screen-detail .btn-action-sm.primary:active,
+.btn-create-primary:active {
+  background: var(--action-accent-hover);
+  transform: translateY(1px);
+}
+.btn-full.btn-primary:focus-visible,
+#screen-detail .btn-action-sm.primary:focus-visible,
+.btn-create-primary:focus-visible {
+  outline: 3px solid rgba(180, 94, 67, .22);
+  outline-offset: 2px;
+}
+
+/* Secondary actions: cancel, close, back */
+.btn-full.btn-sub {
+  background: var(--action-muted-bg);
+  border: 1px solid var(--action-muted-line);
+  color: var(--action-muted-text);
+  box-shadow: none;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+.btn-full.btn-sub:hover {
+  background: #eae7df;
+  border-color: #d8d4ca;
+  color: #50534e;
+}
+.btn-full.btn-sub:active {
+  background: #e4e0d7;
+}
+
+/* Keep destructive confirmation visually distinct from normal actions. */
+#modal-confirm #btn-confirm-ok {
+  background: #bd625d !important;
+  border-color: #bd625d;
+}
+#modal-confirm #btn-confirm-ok:hover {
+  background: #a94f4a !important;
+}
+
 </style>
 </head>
 <body>
