@@ -45,7 +45,39 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 .screen { display: none; flex-direction: column; flex: 1; padding-bottom: calc(90px + var(--safe-bottom)); }
 .screen.active { display: flex; }
 
-.home-header { background: var(--white); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--gray-200); position: sticky; top: 0; z-index: 50; }
+#screen-home { --primary: #B45E43; --primary-dark: #914832; --primary-light: #F7ECE7; --bg: #F7F4EE; --gray-800: #403B36; --gray-600: #777069; --gray-400: #A39B91; --gray-200: #E8E1D8; --gray-100: #F1ECE5; }
+#screen-home .home-header { background: #F7F4EE; padding: 15px 18px 8px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; }
+#screen-home .brand-logo { color: #B45E43; }
+#screen-home .brand-app-icon { box-shadow: 0 2px 6px rgba(180,94,67,0.18); }
+#screen-home .btn-icon-primary { background: #B45E43; border-color: #B45E43; border-radius: 18px; padding: 8px 13px; }
+#screen-home .btn-icon-sub { background: transparent; border-color: #DED6CC; border-radius: 18px; padding: 8px 11px; }
+#screen-home .home-content { padding: 12px 18px 34px; gap: 16px; }
+#screen-home .hero-trip-card { height: 184px; border-radius: 20px; padding: 18px; box-shadow: 0 8px 22px rgba(73,55,42,0.12); }
+#screen-home .hero-dday-badge { background: #B45E43; border-radius: 8px; }
+#screen-home .hero-city-badge { border-radius: 8px; }
+#screen-home .hero-title { font-size: 21px; letter-spacing: -0.4px; }
+#screen-home .hero-go-btn { background: #B45E43; border-radius: 9px; right: 16px; bottom: 16px; }
+#screen-home .quick-bar { gap: 8px; }
+#screen-home .quick-item { background: #FBF9F5; padding: 12px 13px; border-radius: 14px; border: 1px solid #E8E1D8; box-shadow: none; gap: 9px; }
+#screen-home .quick-icon { color: #B45E43; }
+#screen-home .quick-text h4 { font-size: 12.5px; }
+#screen-home .quick-text p { color: #918980; }
+#screen-home .trip-section-header { margin-top: 2px; }
+#screen-home .trip-section-header h3 { font-size: 17px; letter-spacing: -0.3px; }
+#screen-home .tab-pill { background: #EEE9E1; color: #777069; }
+#screen-home .tab-pill.active { background: #403B36; color: #fff; }
+#screen-home .trip-list { gap: 10px; }
+#screen-home .trip-card { height: 98px; border-radius: 15px; border-color: #E8E1D8; box-shadow: 0 2px 8px rgba(73,55,42,0.05); }
+#screen-home .trip-card-thumb { width: 102px; }
+#screen-home .trip-card-body { padding: 10px 12px; }
+#screen-home .trip-card-city { color: #B45E43; }
+#screen-home .trip-card-title { font-size: 14px; }
+#screen-home .btn-trip-del { color: #A39B91; }
+#screen-home .home-add-trip-card { display: none; }
+#screen-home.empty-home .trip-section-header,
+#screen-home.empty-home #trip-list-container { display: none; }
+#screen-home .empty-state { background: #FBF9F5; border: 1px dashed #D8CFC4; box-shadow: none; padding: 34px 20px; }
+#screen-home .btn-create-primary { background: #B45E43; box-shadow: none; }
 .brand-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .brand-app-icon { width: 32px; height: 32px; border-radius: 9px; object-fit: cover; box-shadow: 0 2px 6px rgba(43,203,179,0.28); flex-shrink: 0; }
 .brand-logo { font-size: 20px; font-weight: 900; color: var(--primary); letter-spacing: -0.5px; white-space: nowrap; }
@@ -1128,9 +1160,6 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 
       <div id="trip-list-container" class="trip-list"></div>
 
-      <div class="home-add-trip-card" onclick="openNewTripModal()">
-        <span>+ 새로운 여행 일정 만들기</span>
-      </div>
     </div>
   </div>
 
@@ -4532,65 +4561,66 @@ function deleteTrip(tripId) {
 function renderHomeScreen() {
   const heroContainer = document.getElementById('hero-trip-container');
   const listContainer = document.getElementById('trip-list-container');
+  const homeScreen = document.getElementById('screen-home');
   heroContainer.replaceChildren();
   listContainer.replaceChildren();
 
   const trips = AppData.trips || [];
+  homeScreen.classList.toggle('empty-home', trips.length === 0);
   if (trips.length === 0) {
     heroContainer.innerHTML = `
       <div class="empty-state">
         <div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m17.8 19.2-1.8-8.2 3.5-3.5c1.5-1.5 2-3.5 1.5-4.5-1-.5-3 0-4.5 1.5L13 8l-8.2-1.8c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2Z"/></svg></div>
         <div class="empty-title">아직 등록된 여행이 없어요</div>
         <div class="empty-desc">새로운 여행 일정을 만들고<br>나만의 스마트 여행 수첩을 채워보세요!</div>
-        <button class="btn-create-primary" onclick="openNewTripModal()">+ 첫 여행 만들기</button>
       </div>`;
     return;
   }
 
   const byStartDateAsc = (a, b) => String(a.startDate || '').localeCompare(String(b.startDate || ''));
-  const upcomingOrOngoing = trips
-    .filter(t => getDDayText(t.startDate, t.endDate).status !== 'past')
-    .sort(byStartDateAsc);
-  const heroTrip = upcomingOrOngoing[0] || [...trips].sort((a, b) => byStartDateAsc(b, a))[0];
-  const heroDday = getDDayText(heroTrip.startDate, heroTrip.endDate);
+  const statusOf = t => getDDayText(t.startDate, t.endDate).status;
+  const upcomingOrOngoing = trips.filter(t => statusOf(t) !== 'past').sort(byStartDateAsc);
+  const pastTrips = trips.filter(t => statusOf(t) === 'past').sort((a, b) => byStartDateAsc(b, a));
 
-  const heroCard = document.createElement('div');
-  heroCard.className = 'hero-trip-card';
-  applyCoverStyle(heroCard, heroTrip.coverUrl, heroTrip.city);
-  heroCard.onclick = () => navigateToDetail(heroTrip.id);
-  heroCard.innerHTML = `
-    <div class="hero-overlay"></div>
-    <div class="hero-badge-row">
-      <span class="hero-dday-badge">${escapeHtmlString(heroDday.text)}</span>
-      <span class="hero-city-badge">${escapeHtmlString(heroTrip.city || '여행지')}</span>
-    </div>
-    <div class="hero-title">${escapeHtmlString(heroTrip.title)}</div>
-    <div class="hero-dates">${escapeHtmlString(heroTrip.startDate)} ~ ${escapeHtmlString(heroTrip.endDate)}</div>
-    <button type="button" class="hero-go-btn">일정 보기 →</button>
-  `;
-  heroContainer.appendChild(heroCard);
+  // The featured trip follows the active filter, so it is never repeated in the list below.
+  const heroTrip = AppData.filter === 'past'
+    ? (pastTrips[0] || null)
+    : (upcomingOrOngoing[0] || pastTrips[0] || null);
+
+  if (heroTrip) {
+    const heroDday = getDDayText(heroTrip.startDate, heroTrip.endDate);
+    const heroCard = document.createElement('div');
+    heroCard.className = 'hero-trip-card';
+    applyCoverStyle(heroCard, heroTrip.coverUrl, heroTrip.city);
+    heroCard.onclick = () => navigateToDetail(heroTrip.id);
+    heroCard.innerHTML = `
+      <div class="hero-overlay"></div>
+      <div class="hero-badge-row">
+        <span class="hero-dday-badge">${escapeHtmlString(heroDday.text)}</span>
+        <span class="hero-city-badge">${escapeHtmlString(heroTrip.city || '여행지')}</span>
+      </div>
+      <div class="hero-title">${escapeHtmlString(heroTrip.title)}</div>
+      <div class="hero-dates">${escapeHtmlString(heroTrip.startDate)} ~ ${escapeHtmlString(heroTrip.endDate)}</div>
+      <button type="button" class="hero-go-btn">일정 보기 →</button>
+    `;
+    heroContainer.appendChild(heroCard);
+  }
 
   const filteredTrips = trips.filter(t => {
-    const st = getDDayText(t.startDate, t.endDate).status;
+    const st = statusOf(t);
     if (AppData.filter === 'upcoming') return st !== 'past';
     if (AppData.filter === 'past') return st === 'past';
     return true;
   }).sort((a, b) => {
-    const aPast = getDDayText(a.startDate, a.endDate).status === 'past';
-    const bPast = getDDayText(b.startDate, b.endDate).status === 'past';
+    const aPast = statusOf(a) === 'past';
+    const bPast = statusOf(b) === 'past';
     if (AppData.filter === 'all' && aPast !== bPast) return aPast ? 1 : -1;
     return aPast
       ? String(b.startDate || '').localeCompare(String(a.startDate || ''))
       : String(a.startDate || '').localeCompare(String(b.startDate || ''));
-  });
+  }).filter(t => !heroTrip || t.id !== heroTrip.id);
 
-  if (filteredTrips.length === 0) {
-    const emptyMsg = document.createElement('div');
-    emptyMsg.style.cssText = 'text-align: center; color: var(--gray-400); padding: 24px; font-size: 13px; background: var(--white); border-radius: 12px;';
-    emptyMsg.textContent = '해당 조건에 맞는 여행 일정이 없습니다.';
-    listContainer.appendChild(emptyMsg);
-    return;
-  }
+  if (filteredTrips.length === 0) return;
 
   filteredTrips.forEach(t => {
     const dday = getDDayText(t.startDate, t.endDate);
@@ -4621,7 +4651,7 @@ function renderHomeScreen() {
         <button type="button" class="btn-trip-del" title="여행 삭제" aria-label="여행 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button>
       </div>
       <div class="trip-card-meta">
-        <span class="trip-card-date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>${escapeHtmlString(t.startDate.slice(5))}~${escapeHtmlString(t.endDate.slice(5))}</span>
+        <span class="trip-card-date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>${escapeHtmlString((t.startDate || '').slice(5))}~${escapeHtmlString((t.endDate || '').slice(5))}</span>
         <span>· ${(t.days || []).length}일간 (${totalItems}개 일정)</span>
       </div>
     `;
@@ -4633,7 +4663,6 @@ function renderHomeScreen() {
     listContainer.appendChild(card);
   });
 }
-
 function renderDetailHeader() {
   const trip = getActiveTrip();
   if (!trip) return;
