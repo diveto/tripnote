@@ -394,11 +394,11 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 .share-scope-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
 .share-preview-box { width: 100%; min-height: 230px; padding: 12px; border-radius: 12px; border: 1px solid var(--gray-200); background: var(--gray-100); font-size: 13px; line-height: 1.55; color: var(--dark); resize: vertical; }
 
-#toast-container { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 300; display: flex; flex-direction: column; gap: 8px; pointer-events: none; width: 90%; max-width: 400px; }
-.toast { background: rgba(34, 34, 34, 0.92); color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: var(--shadow-lg); text-align: center; animation: fadeInOut 2.8s forwards; backdrop-filter: blur(4px); }
-.toast.toast-error { background: rgba(220, 38, 38, 0.94); }
-.toast.toast-success { background: rgba(24, 150, 130, 0.95); }
-@keyframes fadeInOut { 0% { opacity: 0; transform: translateY(-10px); } 12% { opacity: 1; transform: translateY(0); } 88% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-10px); } }
+#toast-container { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 300; display: flex; flex-direction: column; gap: 8px; pointer-events: none; width: calc(100% - 32px); max-width: 420px; }
+.toast { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 13px 18px; border: 1px solid #E8E1D8; border-left: 4px solid #B45E43; border-radius: 15px; background: rgba(251, 249, 245, 0.97); color: #403B36; font-size: 13px; line-height: 1.45; font-weight: 650; letter-spacing: -0.15px; box-shadow: 0 8px 24px rgba(73,55,42,0.12); text-align: center; backdrop-filter: blur(10px); animation: toastInOut 3.2s ease forwards; }
+.toast.toast-success { border-left-color: #6E927B; }
+.toast.toast-error { border-left-color: #C66B61; }
+@keyframes toastInOut { 0% { opacity: 0; transform: translateY(-8px); } 10%, 86% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-5px); } }
 
 #print-overview-container { display: none; }
 .print-day-section { margin-bottom: 18px; page-break-inside: avoid; break-inside: avoid; border: 1px solid #d1d5db; border-radius: 12px; padding: 12px 14px; background: #ffffff; }
@@ -7025,72 +7025,47 @@ async function exportDataToFile() {
 }
 
 async function copyBackupJsonToClipboard() {
-  let jsonString = '';
-  try {
-    const includeAtt = document.getElementById('backup-include-attachments')?.checked !== false;
-    const payload = await buildBackupPayload(includeAtt);
-    jsonString = JSON.stringify(payload, null, 2);
+  const pasteEl = document.getElementById('backup-json-paste');
+  const includeAtt = document.getElementById('backup-include-attachments')?.checked !== false;
 
-    // Android PWA/Chrome에서는 Clipboard API가 우선적으로 안정적이다.
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      try {
-        await navigator.clipboard.writeText(jsonString);
-        showToast('📋 전체 백업 JSON이 클립보드에 복사되었습니다!', 'success');
-        return;
-      } catch (clipboardError) {
-        console.warn('Clipboard API 복사 실패, 대체 방식으로 전환합니다.', clipboardError);
-      }
-    }
-
-    // Clipboard API를 사용할 수 없는 환경을 위한 대체 방식
-    const ta = document.createElement('textarea');
-    ta.value = jsonString;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.top = '0';
-    ta.style.left = '0';
-    ta.style.width = '1px';
-    ta.style.height = '1px';
-    ta.style.opacity = '0.01';
-    document.body.appendChild(ta);
-    ta.focus();
-    ta.select();
-    ta.setSelectionRange(0, ta.value.length);
-
-    let copied = false;
+  // ClipboardItem의 Promise 기반 Blob을 사용해 클릭 직후 쓰기 권한을 요청한다.
+  // 백업 데이터 생성이 비동기여도 Android Chrome의 사용자 동작 권한을 유지할 수 있다.
+  if (navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem !== 'undefined') {
+    let buildError = null;
     try {
-      copied = document.execCommand('copy');
-    } catch (copyError) {
-      console.warn('execCommand 복사 실패', copyError);
-    }
-    ta.remove();
-
-    if (copied) {
-      showToast('📋 전체 백업 JSON이 클립보드에 복사되었습니다!', 'success');
+      const jsonBlobPromise = buildBackupPayload(includeAtt)
+        .then(payload => new Blob([JSON.stringify(payload, null, 2)], { type: 'text/plain' }))
+        .catch(err => {
+          buildError = err;
+          throw err;
+        });
+      await navigator.clipboard.write([
+        new ClipboardItem({ 'text/plain': jsonBlobPromise })
+      ]);
+      showToast('백업 JSON을 클립보드에 복사했어요.', 'success');
       return;
+    } catch (err) {
+      if (buildError) {
+        showToast(`백업 JSON 생성 실패: ${buildError.message}`, 'error');
+        return;
+      }
+      console.warn('Clipboard API 복사 실패', err);
     }
+  }
 
-    const pasteEl = document.getElementById('backup-json-paste');
+  // 자동 복사가 불가능하면 성공으로 오인시키지 않고, 직접 복사할 수 있게 JSON을 표시한다.
+  try {
+    const payload = await buildBackupPayload(includeAtt);
+    const jsonString = JSON.stringify(payload, null, 2);
     if (pasteEl) {
       pasteEl.value = jsonString;
       pasteEl.focus();
-      pasteEl.select();
       pasteEl.setSelectionRange(0, pasteEl.value.length);
       syncAllInputClearButtons();
     }
-    showToast('자동 복사가 제한되었습니다. 표시된 JSON을 길게 눌러 복사해 주세요.', 'info');
+    showToast('자동 복사를 지원하지 않아요. 아래 JSON을 길게 눌러 복사해 주세요.', 'info');
   } catch (err) {
-    if (jsonString) {
-      const pasteEl = document.getElementById('backup-json-paste');
-      if (pasteEl) {
-        pasteEl.value = jsonString;
-        pasteEl.focus();
-        pasteEl.select();
-        pasteEl.setSelectionRange(0, pasteEl.value.length);
-        syncAllInputClearButtons();
-      }
-    }
-    showToast(`백업 JSON 생성/복사 실패: ${err.message}`, 'error');
+    showToast(`백업 JSON 생성 실패: ${err.message}`, 'error');
   }
 }
 
@@ -7409,13 +7384,18 @@ function calcDistance(lat1, lon1, lat2, lon2) {
 function showToast(message, type = 'info') {
   const container = document.getElementById('toast-container');
   if (!container) return;
+
+  // 연속 호출로 성공·실패 토스트가 겹치지 않도록 기존 메시지를 교체한다.
+  container.replaceChildren();
   const toast = document.createElement('div');
   toast.className = `toast ${type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : ''}`;
+  toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+  toast.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
   toast.textContent = message;
   container.appendChild(toast);
   setTimeout(() => {
-    if (toast.parentNode) toast.parentNode.removeChild(toast);
-  }, 2900);
+    if (toast.parentNode === container) container.removeChild(toast);
+  }, 3200);
 }
 
 function loadDataFromStorage() {
