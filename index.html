@@ -1034,6 +1034,27 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
   background: #e5c8c3 !important;
 }
 
+/* Popup consistency and mobile keyboard/scroll handling */
+.modal-sheet { max-height: min(92vh, 900px); }
+@supports (height: 100dvh) { .modal-sheet { max-height: min(92dvh, 900px); } }
+.modal-head, .modal-foot { flex-shrink: 0; }
+.modal-body { min-height: 0; overscroll-behavior: contain; }
+.modal-foot .btn-primary { background: #B45E43; color: #fff; }
+.modal-foot .btn-sub { background: #F1F1EF; color: #62645F; }
+.modal-close:focus-visible, .btn-full:focus-visible, .category-choice-card:focus-visible, .master-add-btn:focus-visible, .master-delete-btn:focus-visible { outline: 3px solid rgba(180, 94, 67, 0.24); outline-offset: 2px; }
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: #B45E43; box-shadow: 0 0 0 3px rgba(180, 94, 67, 0.14); }
+.category-choice-card:active { background: #F8EEEA; border-color: #B45E43; }
+.master-checklist-help { font-size: 13px; color: var(--gray-600); line-height: 1.5; }
+.master-checklist-add-row { display: flex; gap: 8px; align-items: stretch; margin-top: 2px; }
+.master-checklist-add-row .form-input { min-width: 0; min-height: 44px; }
+.master-add-btn { flex: 0 0 auto; min-width: 64px; padding: 0 15px; border: 0; border-radius: 10px; background: #B45E43; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+.master-checklist-list { display: flex; flex-direction: column; gap: 7px; margin-top: 4px; max-height: min(38vh, 300px); overflow-y: auto; overscroll-behavior: contain; }
+.master-checklist-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 7px 9px 7px 12px; background: #F7F6F3; border: 1px solid #ECEAE5; border-radius: 10px; }
+.master-checklist-label { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; font-size: 13px; color: var(--gray-800); cursor: pointer; line-height: 1.4; }
+.master-checklist-label input { width: 18px; height: 18px; accent-color: #B45E43; flex: 0 0 auto; }
+.master-checklist-label span { overflow-wrap: anywhere; }
+.master-delete-btn { flex: 0 0 30px; width: 30px; height: 30px; border-radius: 9px; border: 1px solid #E8CBC7; background: #F2DFDC; color: #995B56; font-size: 13px; font-weight: 700; cursor: pointer; }
+.master-checklist-empty { padding: 18px 12px; border: 1px dashed #DDD9D1; border-radius: 10px; color: var(--gray-400); font-size: 12px; text-align: center; line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -1675,14 +1696,12 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
       <button class="modal-close" onclick="closeModal('modal-master-checklist')">✕</button>
     </div>
     <div class="modal-body">
-      <div style="font-size: 13px; color: var(--gray-600);">
-        여행 시 매번 챙겨야 하는 필수 준비물 목록입니다. 체크된 항목을 현재 여행으로 바로 가져올 수 있습니다.
+      <p class="master-checklist-help">여행 때마다 챙길 항목을 등록해 두세요. 선택한 항목은 현재 여행 준비물에 추가됩니다.</p>
+      <div class="master-checklist-add-row">
+        <input type="text" id="new-master-item" class="form-input" placeholder="새 필수품 추가 (예: 여권 사본)" aria-label="새 상시 준비물 이름" onkeydown="if(event.key==='Enter'){event.preventDefault(); addMasterChecklistItem();}">
+        <button type="button" class="master-add-btn" onclick="addMasterChecklistItem()">추가</button>
       </div>
-      <div style="display: flex; gap: 6px; margin-top: 6px;">
-        <input type="text" id="new-master-item" class="form-input" placeholder="새 필수품 추가 (예: 여권 사본)">
-        <button class="btn-action-sm primary" onclick="addMasterChecklistItem()" style="flex-shrink: 0; padding: 0 14px;">추가</button>
-      </div>
-      <div id="master-checklist-list" style="margin-top: 10px; max-height: 240px; overflow-y: auto;"></div>
+      <div id="master-checklist-list" class="master-checklist-list" aria-live="polite"></div>
     </div>
     <div class="modal-foot">
       <button class="btn-full btn-sub" onclick="closeModal('modal-master-checklist')">닫기</button>
@@ -6148,10 +6167,17 @@ function openMasterChecklistModal() {
 function renderMasterChecklist() {
   const container = document.getElementById('master-checklist-list');
   container.replaceChildren();
+  if (!masterChecklist.length) {
+    const empty = document.createElement('p');
+    empty.className = 'master-checklist-empty';
+    empty.textContent = '등록된 상시 준비물이 없습니다. 위에서 항목을 추가해 주세요.';
+    container.appendChild(empty);
+    return;
+  }
   masterChecklist.forEach((item, idx) => {
     const row = document.createElement('div');
-    row.style.cssText = 'display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--gray-100); border-radius: 8px; margin-bottom: 6px;';
-    row.innerHTML = `<label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; flex: 1;"><input type="checkbox" class="master-item-chk" data-idx="${idx}" checked><span>${escapeHtmlString(item)}</span></label><button class="btn-micro" onclick="deleteMasterItem(${idx})">✕</button>`;
+    row.className = 'master-checklist-row';
+    row.innerHTML = `<label class="master-checklist-label"><input type="checkbox" class="master-item-chk" data-idx="${idx}" checked><span>${escapeHtmlString(item)}</span></label><button type="button" class="master-delete-btn" aria-label="${escapeHtmlString(item)} 삭제" onclick="deleteMasterItem(${idx})">✕</button>`;
     container.appendChild(row);
   });
 }
@@ -6165,12 +6191,23 @@ function deleteMasterItem(idx) {
 function addMasterChecklistItem() {
   const input = document.getElementById('new-master-item');
   const val = input.value.trim();
-  if (!val) return;
+  if (!val) {
+    showToast('준비물 이름을 입력해 주세요.', 'error');
+    input.focus();
+    return;
+  }
+  if (masterChecklist.some(item => String(item).trim().toLocaleLowerCase() === val.toLocaleLowerCase())) {
+    showToast('이미 등록된 준비물입니다.', 'error');
+    input.focus();
+    return;
+  }
   masterChecklist.push(val);
   input.value = '';
   syncAllInputClearButtons();
   saveDataToStorage();
   renderMasterChecklist();
+  input.focus();
+  showToast('상시 준비물이 추가되었습니다.', 'success');
 }
 
 function importSelectedMasterToTrip() {
