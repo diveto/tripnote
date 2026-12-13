@@ -4528,8 +4528,11 @@ function renderHomeScreen() {
     return;
   }
 
-  const upcomingOrOngoing = trips.filter(t => getDDayText(t.startDate, t.endDate).status !== 'past');
-  const heroTrip = upcomingOrOngoing[0] || trips[0];
+  const byStartDateAsc = (a, b) => String(a.startDate || '').localeCompare(String(b.startDate || ''));
+  const upcomingOrOngoing = trips
+    .filter(t => getDDayText(t.startDate, t.endDate).status !== 'past')
+    .sort(byStartDateAsc);
+  const heroTrip = upcomingOrOngoing[0] || [...trips].sort((a, b) => byStartDateAsc(b, a))[0];
   const heroDday = getDDayText(heroTrip.startDate, heroTrip.endDate);
 
   const heroCard = document.createElement('div');
@@ -4553,6 +4556,13 @@ function renderHomeScreen() {
     if (AppData.filter === 'upcoming') return st !== 'past';
     if (AppData.filter === 'past') return st === 'past';
     return true;
+  }).sort((a, b) => {
+    const aPast = getDDayText(a.startDate, a.endDate).status === 'past';
+    const bPast = getDDayText(b.startDate, b.endDate).status === 'past';
+    if (AppData.filter === 'all' && aPast !== bPast) return aPast ? 1 : -1;
+    return aPast
+      ? String(b.startDate || '').localeCompare(String(a.startDate || ''))
+      : String(a.startDate || '').localeCompare(String(b.startDate || ''));
   });
 
   if (filteredTrips.length === 0) {
