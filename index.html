@@ -1681,7 +1681,7 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
           <p>현재 여행과 준비물 데이터를 JSON 파일로 안전하게 보관합니다.</p>
         </div>
         <label class="backup-attachment-option">
-          <input type="checkbox" id="backup-include-attachments" checked>
+          <input type="checkbox" id="backup-include-attachments" checked onchange="prepareBackupClipboardCache()">
           <span><strong>첨부 사진 · PDF 포함</strong><small>일정에 연결된 첨부파일도 함께 저장합니다.</small></span>
         </label>
         <button type="button" class="btn-full btn-primary" onclick="exportDataToFile()">JSON 파일 내보내기</button>
@@ -1704,7 +1704,7 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
       <details class="backup-advanced">
         <summary>다른 백업·복원 방법</summary>
         <div class="backup-advanced-content">
-          <button type="button" class="btn-full btn-sub" onclick="copyBackupJsonToClipboard()">백업 JSON 클립보드 복사</button>
+          <button type="button" id="btn-copy-backup-json" class="btn-full btn-sub" onclick="copyBackupJsonToClipboard()" disabled>백업 JSON 준비 중…</button>
           <label for="backup-json-paste">JSON 텍스트 붙여넣기</label>
           <textarea id="backup-json-paste" class="form-textarea" rows="3" placeholder='{"version":"1.4.0","trips":[...]} 형태의 JSON을 붙여넣으세요'></textarea>
           <button type="button" class="btn-full btn-sub" onclick="importDataFromText()">붙여넣은 JSON으로 복원</button>
@@ -6992,11 +6992,46 @@ async function updateBackupStatusSummary() {
   el.textContent = `현재 데이터 · 여행 ${trips.length}개 · 세부 일정 ${totalItems}개 · 백업 대상 첨부파일 ${backupAttachmentCount}개 · 상시 준비물 ${(masterChecklist || []).length}개`;
 }
 
+let backupClipboardCache = null;
+let backupClipboardPreparing = false;
+
+async function prepareBackupClipboardCache() {
+  const button = document.getElementById('btn-copy-backup-json');
+  const includeAtt = document.getElementById('backup-include-attachments')?.checked !== false;
+  backupClipboardCache = null;
+  backupClipboardPreparing = true;
+  if (button) {
+    button.disabled = true;
+    button.textContent = '백업 JSON 준비 중…';
+  }
+
+  try {
+    const payload = await buildBackupPayload(includeAtt);
+    backupClipboardCache = {
+      includeAtt,
+      jsonString: JSON.stringify(payload, null, 2)
+    };
+    if (button) {
+      button.disabled = false;
+      button.textContent = '백업 JSON 클립보드 복사';
+    }
+  } catch (err) {
+    if (button) {
+      button.disabled = false;
+      button.textContent = 'JSON 준비 다시 시도';
+    }
+    showToast(`백업 JSON 생성 실패: ${err.message}`, 'error');
+  } finally {
+    backupClipboardPreparing = false;
+  }
+}
+
 function openBackupModal() {
   updateBackupStatusSummary();
   const pasteEl = document.getElementById('backup-json-paste');
   if (pasteEl) pasteEl.value = '';
   openModal('modal-backup');
+  prepareBackupClipboardCache();
 }
 
 async function exportDataToFile() {
@@ -7025,50 +7060,38 @@ async function exportDataToFile() {
 }
 
 async function copyBackupJsonToClipboard() {
+  const button = document.getElementById('btn-copy-backup-json');
   const pasteEl = document.getElementById('backup-json-paste');
   const includeAtt = document.getElementById('backup-include-attachments')?.checked !== false;
 
-  // ClipboardItem의 Promise 기반 Blob을 사용해 클릭 직후 쓰기 권한을 요청한다.
-  // 백업 데이터 생성이 비동기여도 Android Chrome의 사용자 동작 권한을 유지할 수 있다.
-  if (navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem !== 'undefined') {
-    let buildError = null;
+  if (backupClipboardPreparing || !backupClipboardCache || backupClipboardCache.includeAtt !== includeAtt) {
+    showToast('백업 JSON을 준비하고 있어요. 잠시 후 다시 눌러 주세요.', 'info');
+    if (!backupClipboardPreparing) prepareBackupClipboardCache();
+    return;
+  }
+
+  // JSON은 미리 만들어 두었으므로, 사용자 탭 처리 중 동기적으로 Clipboard API를 호출한다.
+  const jsonString = backupClipboardCache.jsonString;
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
     try {
-      const jsonBlobPromise = buildBackupPayload(includeAtt)
-        .then(payload => new Blob([JSON.stringify(payload, null, 2)], { type: 'text/plain' }))
-        .catch(err => {
-          buildError = err;
-          throw err;
-        });
-      await navigator.clipboard.write([
-        new ClipboardItem({ 'text/plain': jsonBlobPromise })
-      ]);
+      const writePromise = navigator.clipboard.writeText(jsonString);
+      await writePromise;
       showToast('백업 JSON을 클립보드에 복사했어요.', 'success');
       return;
     } catch (err) {
-      if (buildError) {
-        showToast(`백업 JSON 생성 실패: ${buildError.message}`, 'error');
-        return;
-      }
       console.warn('Clipboard API 복사 실패', err);
     }
   }
 
-  // 자동 복사가 불가능하면 성공으로 오인시키지 않고, 직접 복사할 수 있게 JSON을 표시한다.
-  try {
-    const payload = await buildBackupPayload(includeAtt);
-    const jsonString = JSON.stringify(payload, null, 2);
-    if (pasteEl) {
-      pasteEl.value = jsonString;
-      pasteEl.focus();
-      pasteEl.setSelectionRange(0, pasteEl.value.length);
-      syncAllInputClearButtons();
-    }
-    showToast('자동 복사를 지원하지 않아요. 아래 JSON을 길게 눌러 복사해 주세요.', 'info');
-  } catch (err) {
-    showToast(`백업 JSON 생성 실패: ${err.message}`, 'error');
+  // 자동 복사를 지원하지 않는 환경에서는 직접 선택할 수 있도록 전체 JSON을 표시한다.
+  if (pasteEl) {
+    pasteEl.value = jsonString;
+    pasteEl.focus();
+    pasteEl.setSelectionRange(0, pasteEl.value.length);
+    syncAllInputClearButtons();
   }
+  showToast('자동 복사를 할 수 없어요. JSON 입력란을 길게 눌러 전체 선택 후 복사해 주세요.', 'info');
 }
-
 function validateTripObject(t) {
   if (!t || typeof t !== 'object') return false;
   if (!t.id || typeof t.title !== 'string' || !t.startDate || !t.endDate || !Array.isArray(t.days)) return false;
