@@ -7025,32 +7025,72 @@ async function exportDataToFile() {
 }
 
 async function copyBackupJsonToClipboard() {
+  let jsonString = '';
   try {
     const includeAtt = document.getElementById('backup-include-attachments')?.checked !== false;
     const payload = await buildBackupPayload(includeAtt);
-    const jsonString = JSON.stringify(payload, null, 2);
+    jsonString = JSON.stringify(payload, null, 2);
+
+    // Android PWA/Chrome에서는 Clipboard API가 우선적으로 안정적이다.
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(jsonString);
+        showToast('📋 전체 백업 JSON이 클립보드에 복사되었습니다!', 'success');
+        return;
+      } catch (clipboardError) {
+        console.warn('Clipboard API 복사 실패, 대체 방식으로 전환합니다.', clipboardError);
+      }
+    }
+
+    // Clipboard API를 사용할 수 없는 환경을 위한 대체 방식
     const ta = document.createElement('textarea');
     ta.value = jsonString;
+    ta.setAttribute('readonly', '');
     ta.style.position = 'fixed';
-    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.width = '1px';
+    ta.style.height = '1px';
+    ta.style.opacity = '0.01';
     document.body.appendChild(ta);
     ta.focus();
     ta.select();
-    const copied = document.execCommand('copy');
+    ta.setSelectionRange(0, ta.value.length);
+
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch (copyError) {
+      console.warn('execCommand 복사 실패', copyError);
+    }
     ta.remove();
 
     if (copied) {
       showToast('📋 전체 백업 JSON이 클립보드에 복사되었습니다!', 'success');
-    } else {
+      return;
+    }
+
+    const pasteEl = document.getElementById('backup-json-paste');
+    if (pasteEl) {
+      pasteEl.value = jsonString;
+      pasteEl.focus();
+      pasteEl.select();
+      pasteEl.setSelectionRange(0, pasteEl.value.length);
+      syncAllInputClearButtons();
+    }
+    showToast('자동 복사가 제한되었습니다. 표시된 JSON을 길게 눌러 복사해 주세요.', 'info');
+  } catch (err) {
+    if (jsonString) {
       const pasteEl = document.getElementById('backup-json-paste');
       if (pasteEl) {
         pasteEl.value = jsonString;
+        pasteEl.focus();
+        pasteEl.select();
+        pasteEl.setSelectionRange(0, pasteEl.value.length);
         syncAllInputClearButtons();
       }
-      showToast('자동 복사가 제한되어 아래 입력칸에 JSON을 표시했습니다.', 'info');
     }
-  } catch (err) {
-    showToast(`복사 실패: ${err.message}`, 'error');
+    showToast(`백업 JSON 생성/복사 실패: ${err.message}`, 'error');
   }
 }
 
