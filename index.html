@@ -129,6 +129,8 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 .trip-card-body { padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; min-width: 0; }
 .trip-card-top { display: flex; justify-content: space-between; align-items: flex-start; }
 .trip-card-city { font-size: 11px; font-weight: 700; color: var(--primary-dark); }
+.trip-card-location-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.trip-card-year { flex: 0 0 auto; padding: 2px 6px; border-radius: 6px; background: #F1EAE3; color: #81766B; font-size: 10px; font-weight: 700; line-height: 1.35; }
 .trip-card-title { font-size: 15px; font-weight: 800; color: var(--dark); margin-top: 2px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .trip-card-meta { font-size: 12px; color: var(--gray-600); display: flex; align-items: center; gap: 8px; }
 .btn-trip-del { background: none; border: none; color: var(--gray-400); font-size: 16px; padding: 4px 6px; cursor: pointer; }
@@ -4565,6 +4567,12 @@ function renderHomeScreen() {
   heroContainer.replaceChildren();
   listContainer.replaceChildren();
 
+  const formatHomeYearRange = (startDate, endDate) => {
+    const startYear = String(startDate || '').match(/^(\d{4})/);
+    const endYear = String(endDate || '').match(/^(\d{4})/);
+    if (!startYear || !endYear) return startYear ? startYear[1] : '';
+    return startYear[1] === endYear[1] ? startYear[1] : startYear[1] + '–' + endYear[1];
+  };
   const formatHomeDate = (value, includeYear = false) => {
     const match = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
     if (!match) return value || '';
@@ -4655,13 +4663,13 @@ function renderHomeScreen() {
     body.innerHTML = `
       <div class="trip-card-top">
         <div style="min-width:0; flex:1;">
-          <div class="trip-card-city">${escapeHtmlString(t.city || '여행')}</div>
+          <div class="trip-card-location-row"><div class="trip-card-city">${escapeHtmlString(t.city || '여행')}</div><span class="trip-card-year">${escapeHtmlString(formatHomeYearRange(t.startDate, t.endDate))}</span></div>
           <div class="trip-card-title">${escapeHtmlString(t.title)}</div>
         </div>
         <button type="button" class="btn-trip-del" title="여행 삭제" aria-label="여행 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button>
       </div>
       <div class="trip-card-meta">
-        <span class="trip-card-date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>${escapeHtmlString(formatHomeDate(t.startDate, true))} ~ ${escapeHtmlString(formatHomeDate(t.endDate, true))}</span>
+        <span class="trip-card-date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>${escapeHtmlString(formatHomeDate(t.startDate))} ~ ${escapeHtmlString(formatHomeDate(t.endDate))}</span>
         <span>· ${(t.days || []).length}일간 (${totalItems}개 일정)</span>
       </div>
     `;
