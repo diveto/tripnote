@@ -1089,6 +1089,27 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 .master-checklist-label span { overflow-wrap: anywhere; }
 .master-delete-btn { flex: 0 0 30px; width: 30px; height: 30px; border-radius: 9px; border: 1px solid #E8CBC7; background: #F2DFDC; color: #995B56; font-size: 13px; font-weight: 700; cursor: pointer; }
 .master-checklist-empty { padding: 18px 12px; border: 1px dashed #DDD9D1; border-radius: 10px; color: var(--gray-400); font-size: 12px; text-align: center; line-height: 1.5; }
+/* Backup / restore modal */
+.backup-modal-body { gap: 14px; }
+.backup-status-summary { background: var(--primary-light); color: var(--primary-dark); padding: 12px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; line-height: 1.6; }
+.backup-section { display: flex; flex-direction: column; gap: 10px; padding: 15px; border: 1px solid var(--gray-200); border-radius: 15px; background: var(--white); }
+.backup-section-heading { display: flex; flex-direction: column; gap: 4px; }
+.backup-section-heading h4 { font-size: 16px; color: var(--dark); }
+.backup-section-heading p { font-size: 12px; color: var(--gray-600); line-height: 1.5; }
+.backup-section-kicker { color: var(--primary-dark); font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+.backup-attachment-option { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 11px; background: var(--gray-100); border: 1px solid var(--gray-200); cursor: pointer; }
+.backup-attachment-option input { width: 17px; height: 17px; accent-color: var(--primary); flex-shrink: 0; }
+.backup-attachment-option span { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--dark); }
+.backup-attachment-option small { color: var(--gray-600); font-size: 11px; font-weight: 400; }
+.backup-restore-warning { display: flex; flex-direction: column; gap: 4px; padding: 11px 12px; border-radius: 10px; background: #F7ECE7; color: #80503F; font-size: 11px; line-height: 1.5; }
+.backup-restore-warning strong { font-size: 12px; }
+.backup-file-label { font-size: 12px; font-weight: 700; color: var(--dark); }
+.backup-advanced { padding: 12px 13px; border: 1px solid var(--gray-200); border-radius: 12px; background: var(--gray-100); }
+.backup-advanced summary { color: var(--gray-800); font-size: 12px; font-weight: 700; cursor: pointer; }
+.backup-advanced-content { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; }
+.backup-advanced-content label { font-size: 12px; font-weight: 700; }
+.backup-advanced-content textarea { font-size: 12px; }
+
 </style>
 </head>
 <body>
@@ -7273,27 +7294,6 @@ function loadSampleTokyoTrip() {
   renderHomeScreen();
   showToast('도쿄 샘플 여행이 로드되었습니다!');
 }
-
-/* Backup / restore modal */
-.backup-modal-body { gap: 14px; }
-.backup-status-summary { background: var(--primary-light); color: var(--primary-dark); padding: 12px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; line-height: 1.6; }
-.backup-section { display: flex; flex-direction: column; gap: 10px; padding: 15px; border: 1px solid var(--gray-200); border-radius: 15px; background: var(--white); }
-.backup-section-heading { display: flex; flex-direction: column; gap: 4px; }
-.backup-section-heading h4 { font-size: 16px; color: var(--dark); }
-.backup-section-heading p { font-size: 12px; color: var(--gray-600); line-height: 1.5; }
-.backup-section-kicker { color: var(--primary-dark); font-size: 10px; font-weight: 800; letter-spacing: 1px; }
-.backup-attachment-option { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 11px; background: var(--gray-100); border: 1px solid var(--gray-200); cursor: pointer; }
-.backup-attachment-option input { width: 17px; height: 17px; accent-color: var(--primary); flex-shrink: 0; }
-.backup-attachment-option span { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--dark); }
-.backup-attachment-option small { color: var(--gray-600); font-size: 11px; font-weight: 400; }
-.backup-restore-warning { display: flex; flex-direction: column; gap: 4px; padding: 11px 12px; border-radius: 10px; background: #F7ECE7; color: #80503F; font-size: 11px; line-height: 1.5; }
-.backup-restore-warning strong { font-size: 12px; }
-.backup-file-label { font-size: 12px; font-weight: 700; color: var(--dark); }
-.backup-advanced { padding: 12px 13px; border: 1px solid var(--gray-200); border-radius: 12px; background: var(--gray-100); }
-.backup-advanced summary { color: var(--gray-800); font-size: 12px; font-weight: 700; cursor: pointer; }
-.backup-advanced-content { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; }
-.backup-advanced-content label { font-size: 12px; font-weight: 700; }
-.backup-advanced-content textarea { font-size: 12px; }
 
 /* ================= Core Utilities & Storage Loader ================= */
 function formatNumberWithCommas(val) {
