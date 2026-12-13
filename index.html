@@ -6082,6 +6082,26 @@ function submitCustomRate() {
 function renderChecklist() {
   const trip = getActiveTrip();
   if (!trip) return;
+
+  // DOM을 다시 그리는 동안 현재 화면의 스크롤 위치를 보존한다.
+  const savedWindowX = window.scrollX || 0;
+  const savedWindowY = window.scrollY || 0;
+  const savedScrollPositions = Array.from(document.querySelectorAll('*'))
+    .filter(el => el.scrollTop > 0 || el.scrollLeft > 0)
+    .map(el => ({ el, top: el.scrollTop, left: el.scrollLeft }));
+
+  const restoreScroll = () => {
+    requestAnimationFrame(() => {
+      window.scrollTo(savedWindowX, savedWindowY);
+      savedScrollPositions.forEach(pos => {
+        if (pos.el && pos.el.isConnected) {
+          pos.el.scrollTop = pos.top;
+          pos.el.scrollLeft = pos.left;
+        }
+      });
+    });
+  };
+
   const container = document.getElementById('checklist-items');
   container.replaceChildren();
   const items = trip.checklist || [];
@@ -6091,6 +6111,7 @@ function renderChecklist() {
     empty.style.cssText = 'text-align: center; color: var(--gray-400); padding: 32px 16px; font-size: 13px; background: var(--white); border-radius: 12px; border: 1px dashed var(--gray-200); line-height: 1.5;';
     empty.innerHTML = '등록된 준비물이 없습니다.<br><span style="font-size: 12px;">상단의 <b>[🧳 상시 준비물]</b>에서 기본 준비물을 한 번에 담아보세요!</span>';
     container.appendChild(empty);
+    restoreScroll();
     return;
   }
 
@@ -6118,6 +6139,7 @@ function renderChecklist() {
     row.appendChild(del);
     container.appendChild(row);
   });
+  restoreScroll();
 }
 
 function toggleChecklistItem(idx) {
@@ -6129,6 +6151,7 @@ function toggleChecklistItem(idx) {
 
 function deleteChecklistItem(idx) {
   const trip = getActiveTrip();
+  if (!trip || !Array.isArray(trip.checklist) || !trip.checklist[idx]) return;
   trip.checklist.splice(idx, 1);
   saveDataToStorage();
   renderChecklist();
@@ -6210,22 +6233,64 @@ function addMasterChecklistItem() {
   showToast('상시 준비물이 추가되었습니다.', 'success');
 }
 
+function getMasterChecklistTargetTrip() {
+  const detailScreen = document.getElementById('screen-detail');
+  if (detailScreen && detailScreen.classList.contains('active')) {
+    return getActiveTrip();
+  }
+
+  const trips = Array.isArray(AppData.trips) ? AppData.trips : [];
+  if (!trips.length) return null;
+
+  // 홈 화면에서는 진행 중인 여행을 우선하고, 없으면 가장 가까운 예정 여행을 선택한다.
+  const ongoing = trips
+    .filter(t => getDDayText(t.startDate, t.endDate).status === 'ongoing')
+    .sort((a, b) => String(a.startDate || '').localeCompare(String(b.startDate || '')));
+  if (ongoing.length) return ongoing[0];
+
+  const upcoming = trips
+    .filter(t => getDDayText(t.startDate, t.endDate).status === 'upcoming')
+    .sort((a, b) => String(a.startDate || '').localeCompare(String(b.startDate || '')));
+  if (upcoming.length) return upcoming[0];
+
+  // 진행 중/예정 여행이 없으면 기존 선택 여행, 그마저 없으면 가장 최근 여행을 사용한다.
+  return trips.find(t => t.id === AppData.activeTripId)
+    || [...trips].sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')))[0];
+}
+
 function importSelectedMasterToTrip() {
-  const trip = getActiveTrip();
+  const trip = getMasterChecklistTargetTrip();
   if (!trip) {
-    showToast('먼저 여행 일정을 생성하거나 선택해 주세요.', 'error');
+    showToast('먼저 여행 일정을 생성해 주세요.', 'error');
     return;
   }
-  if (!trip.checklist) trip.checklist = [];
+
+  AppData.activeTripId = trip.id;
+  if (!Array.isArray(trip.checklist)) trip.checklist = [];
+
   const checked = document.querySelectorAll('.master-item-chk:checked');
+  let addedCount = 0;
   checked.forEach(c => {
     const item = masterChecklist[parseInt(c.dataset.idx, 10)];
-    if (item && !trip.checklist.some(x => x.text === item)) trip.checklist.push({ text: item, done: false });
+    if (item && !trip.checklist.some(x => x.text === item)) {
+      trip.checklist.push({ text: item, done: false });
+      addedCount++;
+    }
   });
+
   saveDataToStorage();
   closeModal('modal-master-checklist');
-  if (AppData.activeTab === 'checklist') renderChecklist();
-  showToast('상시 준비물이 여행에 추가되었습니다.', 'success');
+
+  const detailScreen = document.getElementById('screen-detail');
+  if (detailScreen && detailScreen.classList.contains('active') && AppData.activeTab === 'checklist') {
+    renderChecklist();
+  }
+
+  if (addedCount > 0) {
+    showToast((trip.title || trip.city || '선택한 여행') + '에 준비물 ' + addedCount + '개를 추가했습니다.', 'success');
+  } else {
+    showToast('선택한 준비물이 이미 모두 등록되어 있습니다.', 'info');
+  }
 }
 
 function switchDetailTab(tabName, btn) {
@@ -6255,13 +6320,31 @@ function switchDetailTab(tabName, btn) {
 }
 
 /* ================= Modal & Category Management ================= */
-function openModal(id) {
+function openModal(id, replaceModalId = null) {
   const el = document.getElementById(id);
   if (!el) return;
-  if (!el.classList.contains('active')) {
+
+  if (replaceModalId) {
+    const previous = document.getElementById(replaceModalId);
+    if (previous && previous.classList.contains('active') && !el.classList.contains('active')) {
+      // 모달 간 이동은 history 항목을 추가하지 않고 현재 항목을 교체한다.
+      // Android PWA에서 첫 탭에 뒤로가기와 새 모달 열기가 경합하는 현상을 방지한다.
+      history.replaceState(
+        { ...(history.state || {}), tripNoteModal: id },
+        '',
+        location.href
+      );
+      previous.classList.remove('active');
+      el.classList.add('active');
+    } else if (!el.classList.contains('active')) {
+      pushTripNoteHistoryState({ tripNoteModal: id });
+      el.classList.add('active');
+    }
+  } else if (!el.classList.contains('active')) {
     pushTripNoteHistoryState({ tripNoteModal: id });
     el.classList.add('active');
   }
+
   syncAllInputClearButtons();
 }
 
@@ -6568,8 +6651,7 @@ function openCategoryChooserModal() {
 }
 
 function selectCategoryToAdd(cat) {
-  closeModal('modal-choose-category');
-  openItemModal(cat);
+  openItemModal(cat, 'modal-choose-category');
 }
 
 const CATEGORY_MODAL_TITLES = {
@@ -6665,7 +6747,7 @@ function restoreCategoryDraft(cat) {
   syncAllInputClearButtons();
 }
 
-function openItemModal(mode) {
+function openItemModal(mode, replaceModalId = null) {
   AppData.editingItemId = null;
   categoryDrafts = createEmptyCategoryDrafts();
   currentDraftAttachments = [];
@@ -6673,7 +6755,7 @@ function openItemModal(mode) {
   const startCat = CATEGORY_MODAL_TITLES[mode] ? mode : 'place';
   document.getElementById('modal-item-title').textContent = CATEGORY_MODAL_TITLES[startCat].add;
   applyCategoryForm(startCat);
-  openModal('modal-item');
+  openModal('modal-item', replaceModalId);
   if (startCat !== 'memo') initUnifiedLocationMap();
 }
 
