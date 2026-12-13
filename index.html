@@ -53,6 +53,8 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 #screen-home .btn-icon-sub { background: transparent; border-color: #DED6CC; border-radius: 18px; padding: 8px 11px; }
 #screen-home .home-content { padding: 12px 18px 34px; gap: 16px; }
 #screen-home .hero-trip-card { height: 184px; border-radius: 20px; padding: 18px; box-shadow: 0 8px 22px rgba(73,55,42,0.12); }
+#screen-home .hero-section-heading { display: flex; align-items: center; justify-content: space-between; margin: 0 2px -7px; color: #403B36; font-size: 17px; font-weight: 800; letter-spacing: -0.3px; }
+#screen-home .hero-section-caption { color: #918980; font-size: 11px; font-weight: 600; }
 #screen-home .hero-dday-badge { background: #B45E43; border-radius: 8px; }
 #screen-home .hero-city-badge { border-radius: 8px; }
 #screen-home .hero-title { font-size: 21px; letter-spacing: -0.4px; }
@@ -4578,17 +4580,29 @@ function renderHomeScreen() {
   }
 
   const byStartDateAsc = (a, b) => String(a.startDate || '').localeCompare(String(b.startDate || ''));
+  const byStartDateDesc = (a, b) => byStartDateAsc(b, a);
   const statusOf = t => getDDayText(t.startDate, t.endDate).status;
-  const upcomingOrOngoing = trips.filter(t => statusOf(t) !== 'past').sort(byStartDateAsc);
-  const pastTrips = trips.filter(t => statusOf(t) === 'past').sort((a, b) => byStartDateAsc(b, a));
+  const ongoingTrips = trips.filter(t => statusOf(t) === 'ongoing').sort(byStartDateAsc);
+  const upcomingTrips = trips.filter(t => statusOf(t) === 'upcoming').sort(byStartDateAsc);
+  const pastTrips = trips.filter(t => statusOf(t) === 'past').sort(byStartDateDesc);
 
-  // The featured trip follows the active filter, so it is never repeated in the list below.
-  const heroTrip = AppData.filter === 'past'
-    ? (pastTrips[0] || null)
-    : (upcomingOrOngoing[0] || pastTrips[0] || null);
+  // The featured trip is independent of the list filter:
+  // ongoing trip first, otherwise the nearest upcoming trip, otherwise the latest past trip.
+  const heroTrip = ongoingTrips[0] || upcomingTrips[0] || pastTrips[0] || null;
 
   if (heroTrip) {
     const heroDday = getDDayText(heroTrip.startDate, heroTrip.endDate);
+    const heroHeading = document.createElement('div');
+    heroHeading.className = 'hero-section-heading';
+    const heroHeadingText = heroDday.status === 'ongoing'
+      ? '현재 여행'
+      : heroDday.status === 'upcoming' ? '다음 여행' : '최근 여행';
+    const heroCaption = heroDday.status === 'ongoing'
+      ? '지금 진행 중인 여행'
+      : heroDday.status === 'upcoming' ? '가장 가까운 예정 여행' : '가장 최근에 다녀온 여행';
+    heroHeading.innerHTML = `<span>${heroHeadingText}</span><span class="hero-section-caption">${heroCaption}</span>`;
+    heroContainer.appendChild(heroHeading);
+
     const heroCard = document.createElement('div');
     heroCard.className = 'hero-trip-card';
     applyCoverStyle(heroCard, heroTrip.coverUrl, heroTrip.city);
@@ -4606,6 +4620,7 @@ function renderHomeScreen() {
     heroContainer.appendChild(heroCard);
   }
 
+  // Filters affect only the trip list below; the featured trip above remains unchanged.
   const filteredTrips = trips.filter(t => {
     const st = statusOf(t);
     if (AppData.filter === 'upcoming') return st !== 'past';
@@ -4615,9 +4630,7 @@ function renderHomeScreen() {
     const aPast = statusOf(a) === 'past';
     const bPast = statusOf(b) === 'past';
     if (AppData.filter === 'all' && aPast !== bPast) return aPast ? 1 : -1;
-    return aPast
-      ? String(b.startDate || '').localeCompare(String(a.startDate || ''))
-      : String(a.startDate || '').localeCompare(String(b.startDate || ''));
+    return aPast ? byStartDateDesc(a, b) : byStartDateAsc(a, b);
   }).filter(t => !heroTrip || t.id !== heroTrip.id);
 
   if (filteredTrips.length === 0) return;
