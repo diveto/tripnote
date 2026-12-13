@@ -4591,7 +4591,6 @@ function renderHomeScreen() {
   if (heroTrip) {
     const heroDday = getDDayText(heroTrip.startDate, heroTrip.endDate);
     const heroCard = document.createElement('div');
-    const heroCard = document.createElement('div');
     heroCard.className = 'hero-trip-card';
     applyCoverStyle(heroCard, heroTrip.coverUrl, heroTrip.city);
     heroCard.onclick = () => navigateToDetail(heroTrip.id);
