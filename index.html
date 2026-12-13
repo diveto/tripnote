@@ -1007,13 +1007,20 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
   background: #e4e0d7;
 }
 
-/* Keep destructive confirmation visually distinct from normal actions. */
+/* Destructive confirmation: muted pastel rose, distinct but not loud. */
 #modal-confirm #btn-confirm-ok {
-  background: #bd625d !important;
-  border-color: #bd625d;
+  background: #f2dfdc !important;
+  border-color: #e8cbc7;
+  color: #995b56;
+  box-shadow: none;
 }
 #modal-confirm #btn-confirm-ok:hover {
-  background: #a94f4a !important;
+  background: #ebd2ce !important;
+  border-color: #dfbdb8;
+  color: #874d48;
+}
+#modal-confirm #btn-confirm-ok:active {
+  background: #e5c8c3 !important;
 }
 
 </style>
