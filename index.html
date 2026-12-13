@@ -1007,6 +1007,17 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
   background: #e4e0d7;
 }
 
+/* Detail schedule add FAB follows the app's terracotta primary action tone. */
+#screen-detail .fab-add-btn {
+  background: var(--action-accent, #b45e43);
+  color: #fffaf6;
+  box-shadow: 0 5px 16px rgba(180, 94, 67, .24);
+}
+#screen-detail .fab-add-btn:active {
+  background: var(--action-accent-hover, #9f5039);
+  box-shadow: 0 3px 10px rgba(180, 94, 67, .2);
+}
+
 /* Destructive confirmation: muted pastel rose, distinct but not loud. */
 #modal-confirm #btn-confirm-ok {
   background: #f2dfdc !important;
