@@ -4661,7 +4661,7 @@ function renderHomeScreen() {
         <button type="button" class="btn-trip-del" title="여행 삭제" aria-label="여행 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button>
       </div>
       <div class="trip-card-meta">
-        <span class="trip-card-date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>${escapeHtmlString(formatHomeDate(t.startDate))} ~ ${escapeHtmlString(formatHomeDate(t.endDate))}</span>
+        <span class="trip-card-date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>${escapeHtmlString(formatHomeDate(t.startDate, true))} ~ ${escapeHtmlString(formatHomeDate(t.endDate, true))}</span>
         <span>· ${(t.days || []).length}일간 (${totalItems}개 일정)</span>
       </div>
     `;
