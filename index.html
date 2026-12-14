@@ -1109,6 +1109,9 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 .backup-advanced-content { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; }
 .backup-advanced-content label { font-size: 12px; font-weight: 700; }
 .backup-advanced-content textarea { font-size: 12px; }
+.clipboard-diagnostics { display: none; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 10px; background: var(--gray-100); color: var(--gray-800); font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
+.clipboard-diagnostics.is-visible { display: block; }
+.clipboard-diagnostics strong { display: block; margin-bottom: 5px; font-size: 12px; }
 
 </style>
 </head>
@@ -1686,6 +1689,8 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
         </label>
         <button type="button" class="btn-full btn-primary" onclick="exportDataToFile()">JSON 파일 내보내기</button>
         <button type="button" id="btn-copy-backup-json" class="btn-full btn-sub" onclick="copyBackupJsonToClipboard()" disabled>백업 JSON 준비 중…</button>
+        <button type="button" class="btn-full btn-sub" onclick="diagnoseClipboard()">클립보드 진단 실행</button>
+        <div id="clipboard-diagnostics" class="clipboard-diagnostics" aria-live="polite"></div>
       </section>
 
       <section class="backup-section backup-restore-section">
@@ -7058,6 +7063,94 @@ async function exportDataToFile() {
     showToast(`📥 ${filename} 내보내기 완료!${attMsg}`, 'success');
   } catch (err) {
     showToast(`내보내기 오류: ${err.message}`, 'error');
+  }
+}
+
+async function diagnoseClipboard() {
+  const reportEl = document.getElementById('clipboard-diagnostics');
+  const pasteEl = document.getElementById('backup-json-paste');
+  const advancedEl = document.getElementById('backup-advanced-details');
+  const includeAtt = document.getElementById('backup-include-attachments')?.checked !== false;
+
+  if (backupClipboardPreparing || !backupClipboardCache || backupClipboardCache.includeAtt !== includeAtt) {
+    if (reportEl) {
+      reportEl.classList.add('is-visible');
+      reportEl.textContent = '백업 JSON을 준비하고 있어요. 준비가 끝난 뒤 진단 버튼을 다시 눌러 주세요.';
+    }
+    if (!backupClipboardPreparing) prepareBackupClipboardCache();
+    return;
+  }
+
+  const jsonString = backupClipboardCache.jsonString;
+  const isPwa = window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const secure = window.isSecureContext === true;
+  const apiAvailable = !!(navigator.clipboard && typeof navigator.clipboard.writeText === 'function');
+  let apiPromise = null;
+  let apiSyncError = '';
+  if (apiAvailable) {
+    try {
+      apiPromise = navigator.clipboard.writeText(jsonString);
+    } catch (err) {
+      apiSyncError = (err?.name || 'Error') + ': ' + (err?.message || String(err));
+    }
+  }
+
+  let execResult = false;
+  let execError = '';
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = jsonString;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    execResult = document.execCommand('copy') === true;
+    ta.remove();
+  } catch (err) {
+    execError = (err?.name || 'Error') + ': ' + (err?.message || String(err));
+  }
+
+  let apiResult = apiAvailable ? '실행 중' : '미지원';
+  if (apiPromise) {
+    try {
+      await apiPromise;
+      apiResult = '성공';
+    } catch (err) {
+      apiResult = (err?.name || 'Error') + ': ' + (err?.message || String(err));
+    }
+  } else if (apiSyncError) {
+    apiResult = '호출 오류 - ' + apiSyncError;
+  }
+
+  const success = apiResult === '성공' || execResult;
+  const lines = [
+    '<strong>클립보드 진단 결과</strong>',
+    '실행 환경: ' + (isPwa ? '설치형 PWA' : '브라우저 탭'),
+    '보안 컨텍스트: ' + (secure ? '정상(HTTPS 등)' : '아님'),
+    'Clipboard API: ' + (apiAvailable ? '지원' : '미지원'),
+    'Clipboard API 실행: ' + apiResult,
+    'execCommand 복사: ' + (execError ? '오류 - ' + execError : String(execResult))
+  ];
+  if (reportEl) {
+    reportEl.classList.add('is-visible');
+    reportEl.innerHTML = lines.map(line => line.startsWith('<strong>') ? line : line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')).join('<br>');
+  }
+
+  if (success) {
+    showToast('진단 완료: 클립보드 복사 방식 중 하나가 성공했어요.', 'success');
+  } else {
+    if (pasteEl) {
+      pasteEl.value = jsonString;
+      if (advancedEl) advancedEl.open = true;
+      pasteEl.focus();
+      pasteEl.setSelectionRange(0, pasteEl.value.length);
+      syncAllInputClearButtons();
+    }
+    showToast('자동 복사에 실패했어요. 진단 결과를 캡처해서 보내 주세요.', 'info');
   }
 }
 
