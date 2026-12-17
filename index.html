@@ -617,6 +617,12 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 #screen-detail #tab-checklist {
   padding-bottom: 8px;
 }
+#screen-detail:has(#tab-map.active) {
+  padding-bottom: 0;
+}
+#screen-detail #tab-map {
+  padding-bottom: 8px;
+}
 #screen-detail .timeline-actions .left > span:first-child {
   color: var(--detail-ink) !important;
   font-family: Georgia, "Times New Roman", serif;
