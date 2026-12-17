@@ -42,7 +42,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; -webkit-tap-highlight-color: transparent; }
 body { background: #e5e9ec; display: flex; justify-content: center; min-height: 100vh; color: var(--gray-800); }
 #app-container { width: 100%; max-width: 480px; background: var(--bg); min-height: 100vh; position: relative; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; }
-.screen { display: none; flex-direction: column; flex: 1; padding-bottom: calc(90px + var(--safe-bottom)); }
+.screen { display: none; flex-direction: column; flex: 1; padding-bottom: calc(104px + var(--safe-bottom)); }
 .screen.active { display: flex; }
 
 #screen-home { --primary: #B45E43; --primary-dark: #914832; --primary-light: #F7ECE7; --bg: #F7F4EE; --gray-800: #403B36; --gray-600: #777069; --gray-400: #A39B91; --gray-200: #E8E1D8; --gray-100: #F1ECE5; }
@@ -274,11 +274,11 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 .viewer-pdf-zoom-label { min-width: 48px; color: #fff; font-size: 11px; font-weight: 800; text-align: center; }
 .viewer-pdf-toolbar button.active { background: var(--primary); border-color: var(--primary); color: #073b34; }
 
-.fab-add-btn { position: fixed; bottom: calc(80px + var(--safe-bottom)); right: max(20px, calc(50vw - 220px)); width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: var(--white); border: none; font-size: 28px; font-weight: 400; box-shadow: 0 6px 20px rgba(43,203,179,0.45); cursor: pointer; z-index: 45; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; }
+.fab-add-btn { position: fixed; bottom: calc(94px + var(--safe-bottom)); right: max(20px, calc(50vw - 220px)); width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: var(--white); border: none; font-size: 28px; font-weight: 400; box-shadow: 0 6px 20px rgba(43,203,179,0.45); cursor: pointer; z-index: 45; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; }
 .fab-add-btn:active { transform: scale(0.92); }
 
-.bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; height: calc(64px + var(--safe-bottom)); padding-bottom: var(--safe-bottom); background: var(--white); border-top: 1px solid var(--gray-200); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 40; }
-.nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--gray-400); font-size: 11px; font-weight: 600; cursor: pointer; }
+.bottom-nav { position: fixed; left: 50%; bottom: calc(10px + var(--safe-bottom)); transform: translateX(-50%); width: calc(100% - 32px); max-width: 448px; height: 70px; padding: 6px; background: rgba(251,250,246,.97); border: 1px solid var(--gray-200); border-radius: 24px; box-shadow: 0 8px 26px rgba(42,38,31,.12); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); z-index: 40; }
+.nav-btn { min-width: 0; background: none; border: none; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--gray-400); font-size: 10px; font-weight: 600; cursor: pointer; }
 .nav-btn.active { color: var(--primary); font-weight: 800; }
 .nav-icon { font-size: 20px; }
 
@@ -666,20 +666,21 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
   color: var(--detail-muted);
 }
 
-/* Detail navigation: quiet editorial line icons */
+/* Floating editorial bottom navigation */
 .bottom-nav {
-  background: #fbfaf6;
-  border-top-color: var(--home-line, #e7e3da);
+  background: rgba(251,250,246,.97);
+  border-color: #e7e3da;
 }
 .bottom-nav .nav-btn {
-  gap: 4px;
+  gap: 3px;
   color: #92958e;
-  font-size: 10.5px;
+  font-size: 9.5px;
   font-weight: 550;
-  transition: color .15s ease;
+  transition: color .15s ease, background-color .15s ease;
 }
 .bottom-nav .nav-btn.active {
   color: var(--home-accent, #a85e48);
+  background: #eee9e1;
   font-weight: 700;
 }
 .bottom-nav .nav-icon {
@@ -1287,7 +1288,11 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
     <button id="btn-fab-add" class="fab-add-btn" onclick="openCategoryChooserModal()" title="새 일정 추가">+</button>
 
     <!-- Bottom Tab Navigation -->
-    <div class="bottom-nav">
+    <div class="bottom-nav" role="navigation" aria-label="주요 메뉴">
+      <button class="nav-btn nav-home-btn" type="button" onclick="navigateToHome()" aria-label="홈으로 이동">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
+        <span>홈</span>
+      </button>
       <button class="nav-btn active" data-tab="timeline" onclick="switchDetailTab('timeline', this)">
         <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 14h2M8 18h2"/></svg></span>
         <span>일정</span>
