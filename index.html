@@ -1685,7 +1685,13 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
           <span><strong>첨부 사진 · PDF 포함</strong><small>일정에 연결된 첨부파일도 함께 저장합니다.</small></span>
         </label>
         <button type="button" class="btn-full btn-primary" onclick="exportDataToFile()">JSON 파일 내보내기</button>
-        <button type="button" class="btn-full btn-sub" onclick="copyBackupJsonToClipboard()">백업 JSON 클립보드 복사</button>
+        <button type="button" class="btn-full btn-sub" onclick="prepareBackupJsonForClipboard()">백업 JSON 텍스트 생성</button>
+        <div id="backup-json-export-area" style="display:none; margin-top:12px;">
+          <label for="backup-json-export-preview">생성된 백업 JSON</label>
+          <textarea id="backup-json-export-preview" class="form-textarea" rows="6" readonly spellcheck="false" placeholder="백업 JSON이 여기에 생성됩니다."></textarea>
+          <button type="button" id="btn-copy-backup-json" class="btn-full btn-primary" style="margin-top:8px;" onclick="copyPreparedBackupJsonToClipboard()" disabled>생성된 JSON 클립보드 복사</button>
+          <small style="display:block; margin-top:6px; color:var(--text-muted, #777);">먼저 JSON을 생성한 다음 복사 버튼을 눌러주세요. 자동 복사가 제한되면 텍스트를 길게 눌러 직접 복사할 수 있습니다.</small>
+        </div>
       </section>
 
       <section class="backup-section backup-restore-section">
@@ -7026,43 +7032,61 @@ async function exportDataToFile() {
   }
 }
 
-async function copyBackupJsonToClipboard() {
+async function prepareBackupJsonForClipboard() {
+  const previewEl = document.getElementById('backup-json-export-preview');
+  const areaEl = document.getElementById('backup-json-export-area');
+  const copyBtn = document.getElementById('btn-copy-backup-json');
+  if (!previewEl || !areaEl || !copyBtn) return;
+
+  copyBtn.disabled = true;
+  previewEl.value = '';
+  areaEl.style.display = 'block';
   try {
     const includeAtt = document.getElementById('backup-include-attachments')?.checked !== false;
     const payload = await buildBackupPayload(includeAtt);
-    const jsonString = JSON.stringify(payload, null, 2);
-    const ta = document.createElement('textarea');
-    ta.value = jsonString;
-    ta.style.position = 'fixed';
-    ta.style.left = '-9999px';
-    document.body.appendChild(ta);
-    ta.focus();
-    ta.select();
-    const copied = document.execCommand('copy');
-    ta.remove();
-
-    if (copied) {
-      showToast('📋 전체 백업 JSON이 클립보드에 복사되었습니다!', 'success');
-    } else {
-      const pasteEl = document.getElementById('backup-json-paste');
-      const advancedEl = document.getElementById('backup-advanced-details');
-      if (pasteEl) {
-        pasteEl.value = jsonString;
-        if (advancedEl) advancedEl.open = true;
-        pasteEl.focus();
-        pasteEl.setSelectionRange(0, pasteEl.value.length);
-        syncAllInputClearButtons();
-      }
-      showToast('자동 복사에 실패했어요. 열린 JSON 입력란을 길게 눌러 복사해 주세요.', 'info');
-    }
+    previewEl.value = JSON.stringify(payload, null, 2);
+    copyBtn.disabled = !previewEl.value;
+    previewEl.focus();
+    previewEl.setSelectionRange(0, 0);
+    const attMsg = payload.attachments.length > 0 ? ` (첨부파일 ${payload.attachments.length}개 포함)` : '';
+    showToast(`백업 JSON 텍스트 생성 완료${attMsg}. 아래 복사 버튼을 눌러주세요.`, 'success');
   } catch (err) {
-    const pasteEl = document.getElementById('backup-json-paste');
-    const advancedEl = document.getElementById('backup-advanced-details');
-    if (pasteEl) {
-      if (advancedEl) advancedEl.open = true;
-      pasteEl.focus();
-    }
-    showToast(`복사 실패: ${err.message}`, 'error');
+    previewEl.value = '';
+    showToast(`백업 JSON 생성 실패: ${err.message}`, 'error');
+  }
+}
+
+function copyPreparedBackupJsonToClipboard() {
+  const previewEl = document.getElementById('backup-json-export-preview');
+  if (!previewEl || !previewEl.value) {
+    showToast('먼저 백업 JSON 텍스트를 생성해 주세요.', 'info');
+    return;
+  }
+
+  const jsonString = previewEl.value;
+  const selectForManualCopy = () => {
+    previewEl.focus();
+    previewEl.select();
+    previewEl.setSelectionRange(0, previewEl.value.length);
+    showToast('자동 복사에 실패했어요. 선택된 JSON을 길게 눌러 직접 복사해 주세요.', 'info');
+  };
+
+  if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
+    selectForManualCopy();
+    return;
+  }
+
+  try {
+    // 호출은 버튼 클릭 핸들러 안에서 즉시 실행해 PWA의 사용자 동작 권한을 유지합니다.
+    navigator.clipboard.writeText(jsonString).then(() => {
+      showToast('📋 백업 JSON이 클립보드에 복사되었습니다!', 'success');
+    }).catch((err) => {
+      selectForManualCopy();
+      console.warn('TripNote clipboard write failed:', err);
+    });
+  } catch (err) {
+    selectForManualCopy();
+    console.warn('TripNote clipboard write failed:', err);
   }
 }
 
