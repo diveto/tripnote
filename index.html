@@ -1109,9 +1109,6 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 .backup-advanced-content { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; }
 .backup-advanced-content label { font-size: 12px; font-weight: 700; }
 .backup-advanced-content textarea { font-size: 12px; }
-.clipboard-diagnostics { display: none; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--gray-200); border-radius: 10px; background: var(--gray-100); color: var(--gray-800); font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
-.clipboard-diagnostics.is-visible { display: block; }
-.clipboard-diagnostics strong { display: block; margin-bottom: 5px; font-size: 12px; }
 
 </style>
 </head>
@@ -1684,13 +1681,11 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
           <p>현재 여행과 준비물 데이터를 JSON 파일로 안전하게 보관합니다.</p>
         </div>
         <label class="backup-attachment-option">
-          <input type="checkbox" id="backup-include-attachments" checked onchange="prepareBackupClipboardCache()">
+          <input type="checkbox" id="backup-include-attachments" checked>
           <span><strong>첨부 사진 · PDF 포함</strong><small>일정에 연결된 첨부파일도 함께 저장합니다.</small></span>
         </label>
         <button type="button" class="btn-full btn-primary" onclick="exportDataToFile()">JSON 파일 내보내기</button>
-        <button type="button" id="btn-copy-backup-json" class="btn-full btn-sub" onclick="copyBackupJsonToClipboard()" disabled>백업 JSON 준비 중…</button>
-        <button type="button" class="btn-full btn-sub" onclick="diagnoseClipboard()">클립보드 진단 실행</button>
-        <div id="clipboard-diagnostics" class="clipboard-diagnostics" aria-live="polite"></div>
+        <button type="button" class="btn-full btn-sub" onclick="copyBackupJsonToClipboard()">백업 JSON 클립보드 복사</button>
       </section>
 
       <section class="backup-section backup-restore-section">
@@ -6997,40 +6992,6 @@ async function updateBackupStatusSummary() {
   el.textContent = `현재 데이터 · 여행 ${trips.length}개 · 세부 일정 ${totalItems}개 · 백업 대상 첨부파일 ${backupAttachmentCount}개 · 상시 준비물 ${(masterChecklist || []).length}개`;
 }
 
-let backupClipboardCache = null;
-let backupClipboardPreparing = false;
-
-async function prepareBackupClipboardCache() {
-  const button = document.getElementById('btn-copy-backup-json');
-  const includeAtt = document.getElementById('backup-include-attachments')?.checked !== false;
-  backupClipboardCache = null;
-  backupClipboardPreparing = true;
-  if (button) {
-    button.disabled = true;
-    button.textContent = '백업 JSON 준비 중…';
-  }
-
-  try {
-    const payload = await buildBackupPayload(includeAtt);
-    backupClipboardCache = {
-      includeAtt,
-      jsonString: JSON.stringify(payload, null, 2)
-    };
-    if (button) {
-      button.disabled = false;
-      button.textContent = '백업 JSON 클립보드 복사';
-    }
-  } catch (err) {
-    if (button) {
-      button.disabled = false;
-      button.textContent = 'JSON 준비 다시 시도';
-    }
-    showToast(`백업 JSON 생성 실패: ${err.message}`, 'error');
-  } finally {
-    backupClipboardPreparing = false;
-  }
-}
-
 function openBackupModal() {
   updateBackupStatusSummary();
   const pasteEl = document.getElementById('backup-json-paste');
@@ -7038,7 +6999,6 @@ function openBackupModal() {
   if (pasteEl) pasteEl.value = '';
   if (advancedEl) advancedEl.open = false;
   openModal('modal-backup');
-  prepareBackupClipboardCache();
 }
 
 async function exportDataToFile() {
@@ -7066,141 +7026,36 @@ async function exportDataToFile() {
   }
 }
 
-async function diagnoseClipboard() {
-  const reportEl = document.getElementById('clipboard-diagnostics');
-  const pasteEl = document.getElementById('backup-json-paste');
-  const advancedEl = document.getElementById('backup-advanced-details');
-  const includeAtt = document.getElementById('backup-include-attachments')?.checked !== false;
-
-  if (backupClipboardPreparing || !backupClipboardCache || backupClipboardCache.includeAtt !== includeAtt) {
-    if (reportEl) {
-      reportEl.classList.add('is-visible');
-      reportEl.textContent = '백업 JSON을 준비하고 있어요. 준비가 끝난 뒤 진단 버튼을 다시 눌러 주세요.';
-    }
-    if (!backupClipboardPreparing) prepareBackupClipboardCache();
-    return;
-  }
-
-  const jsonString = backupClipboardCache.jsonString;
-  const isPwa = window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  const secure = window.isSecureContext === true;
-  const apiAvailable = !!(navigator.clipboard && typeof navigator.clipboard.writeText === 'function');
-  let apiPromise = null;
-  let apiSyncError = '';
-  if (apiAvailable) {
-    try {
-      apiPromise = navigator.clipboard.writeText(jsonString);
-    } catch (err) {
-      apiSyncError = (err?.name || 'Error') + ': ' + (err?.message || String(err));
-    }
-  }
-
-  let execResult = false;
-  let execError = '';
+async function copyBackupJsonToClipboard() {
   try {
+    const includeAtt = document.getElementById('backup-include-attachments')?.checked !== false;
+    const payload = await buildBackupPayload(includeAtt);
+    const jsonString = JSON.stringify(payload, null, 2);
     const ta = document.createElement('textarea');
     ta.value = jsonString;
-    ta.setAttribute('readonly', '');
     ta.style.position = 'fixed';
     ta.style.left = '-9999px';
-    ta.style.top = '0';
     document.body.appendChild(ta);
     ta.focus();
     ta.select();
-    ta.setSelectionRange(0, ta.value.length);
-    execResult = document.execCommand('copy') === true;
+    const copied = document.execCommand('copy');
     ta.remove();
+
+    if (copied) {
+      showToast('📋 전체 백업 JSON이 클립보드에 복사되었습니다!', 'success');
+    } else {
+      const pasteEl = document.getElementById('backup-json-paste');
+      if (pasteEl) {
+        pasteEl.value = jsonString;
+        syncAllInputClearButtons();
+      }
+      showToast('자동 복사가 제한되어 아래 입력칸에 JSON을 표시했습니다.', 'info');
+    }
   } catch (err) {
-    execError = (err?.name || 'Error') + ': ' + (err?.message || String(err));
-  }
-
-  let apiResult = apiAvailable ? '실행 중' : '미지원';
-  if (apiPromise) {
-    try {
-      await apiPromise;
-      apiResult = '성공';
-    } catch (err) {
-      apiResult = (err?.name || 'Error') + ': ' + (err?.message || String(err));
-    }
-  } else if (apiSyncError) {
-    apiResult = '호출 오류 - ' + apiSyncError;
-  }
-
-  const success = apiResult === '성공' || execResult;
-  const lines = [
-    '<strong>클립보드 진단 결과</strong>',
-    '실행 환경: ' + (isPwa ? '설치형 PWA' : '브라우저 탭'),
-    '보안 컨텍스트: ' + (secure ? '정상(HTTPS 등)' : '아님'),
-    'Clipboard API: ' + (apiAvailable ? '지원' : '미지원'),
-    'Clipboard API 실행: ' + apiResult,
-    'execCommand 복사: ' + (execError ? '오류 - ' + execError : String(execResult))
-  ];
-  if (reportEl) {
-    reportEl.classList.add('is-visible');
-    reportEl.innerHTML = lines.map(line => line.startsWith('<strong>') ? line : line.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')).join('<br>');
-  }
-
-  if (success) {
-    showToast('진단 완료: 클립보드 복사 방식 중 하나가 성공했어요.', 'success');
-  } else {
-    if (pasteEl) {
-      pasteEl.value = jsonString;
-      if (advancedEl) advancedEl.open = true;
-      pasteEl.focus();
-      pasteEl.setSelectionRange(0, pasteEl.value.length);
-      syncAllInputClearButtons();
-    }
-    showToast('자동 복사에 실패했어요. 진단 결과를 캡처해서 보내 주세요.', 'info');
+    showToast(`복사 실패: ${err.message}`, 'error');
   }
 }
 
-function copyBackupJsonToClipboard() {
-  const button = document.getElementById('btn-copy-backup-json');
-  const pasteEl = document.getElementById('backup-json-paste');
-  const advancedEl = document.getElementById('backup-advanced-details');
-  const includeAtt = document.getElementById('backup-include-attachments')?.checked !== false;
-
-  if (backupClipboardPreparing || !backupClipboardCache || backupClipboardCache.includeAtt !== includeAtt) {
-    showToast('백업 JSON을 준비하고 있어요. 준비가 끝나면 다시 눌러 주세요.', 'info');
-    if (!backupClipboardPreparing) prepareBackupClipboardCache();
-    return;
-  }
-
-  // 클릭 이벤트 안에서 비동기 대기 없이 즉시 복사를 실행해 Chrome의 사용자 동작 제한을 피한다.
-  const jsonString = backupClipboardCache.jsonString;
-  const ta = document.createElement('textarea');
-  ta.value = jsonString;
-  ta.setAttribute('readonly', '');
-  ta.style.position = 'fixed';
-  ta.style.left = '-9999px';
-  ta.style.top = '0';
-  document.body.appendChild(ta);
-  ta.focus();
-  ta.select();
-  ta.setSelectionRange(0, ta.value.length);
-
-  let copied = false;
-  try {
-    copied = document.execCommand('copy');
-  } catch (err) {
-    console.warn('클립보드 복사 실패', err);
-  }
-  ta.remove();
-
-  if (copied) {
-    showToast('백업 JSON을 클립보드에 복사했어요.', 'success');
-    return;
-  }
-
-  if (pasteEl) {
-    pasteEl.value = jsonString;
-    if (advancedEl) advancedEl.open = true;
-    pasteEl.focus();
-    pasteEl.setSelectionRange(0, pasteEl.value.length);
-    syncAllInputClearButtons();
-  }
-  showToast('크롬에서 자동 복사를 허용하지 않았어요. 열린 JSON 입력란을 길게 눌러 복사해 주세요.', 'info');
-}
 function validateTripObject(t) {
   if (!t || typeof t !== 'object') return false;
   if (!t.id || typeof t.title !== 'string' || !t.startDate || !t.endDate || !Array.isArray(t.days)) return false;
