@@ -618,13 +618,27 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
   padding-bottom: 24px;
 }
 #screen-detail #tab-timeline {
-  padding-bottom: 108px;
+  padding-bottom: 88px;
 }
 #screen-detail:has(#tab-map.active) {
   padding-bottom: calc(88px + var(--safe-bottom));
 }
 #screen-detail #tab-map {
+  flex: 1;
+  min-height: 0;
   padding-bottom: 8px;
+}
+#screen-detail #tab-map.active {
+  overflow: hidden;
+}
+#screen-detail #tab-map #map-container {
+  flex: 1;
+  min-height: 180px;
+  height: auto;
+}
+#screen-detail #tab-map #map-route-summary {
+  flex: 0 0 auto;
+  padding: 9px 12px !important;
 }
 #screen-detail .timeline-actions .left > span:first-child {
   color: var(--detail-ink) !important;
