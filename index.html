@@ -7045,13 +7045,23 @@ async function copyBackupJsonToClipboard() {
       showToast('📋 전체 백업 JSON이 클립보드에 복사되었습니다!', 'success');
     } else {
       const pasteEl = document.getElementById('backup-json-paste');
+      const advancedEl = document.getElementById('backup-advanced-details');
       if (pasteEl) {
         pasteEl.value = jsonString;
+        if (advancedEl) advancedEl.open = true;
+        pasteEl.focus();
+        pasteEl.setSelectionRange(0, pasteEl.value.length);
         syncAllInputClearButtons();
       }
-      showToast('자동 복사가 제한되어 아래 입력칸에 JSON을 표시했습니다.', 'info');
+      showToast('자동 복사에 실패했어요. 열린 JSON 입력란을 길게 눌러 복사해 주세요.', 'info');
     }
   } catch (err) {
+    const pasteEl = document.getElementById('backup-json-paste');
+    const advancedEl = document.getElementById('backup-advanced-details');
+    if (pasteEl) {
+      if (advancedEl) advancedEl.open = true;
+      pasteEl.focus();
+    }
     showToast(`복사 실패: ${err.message}`, 'error');
   }
 }
