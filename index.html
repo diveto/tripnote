@@ -1701,14 +1701,6 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
         <input type="file" id="backup-file-input" accept=".json,application/json,text/plain" onchange="importDataFromFile(event)" class="form-input">
       </section>
 
-      <details class="backup-advanced" id="backup-advanced-details">
-        <summary>JSON 텍스트로 복원</summary>
-        <div class="backup-advanced-content">
-          <label for="backup-json-paste">JSON 텍스트 붙여넣기</label>
-          <textarea id="backup-json-paste" class="form-textarea" rows="3" placeholder='{"version":"1.4.0","trips":[...]} 형태의 JSON을 붙여넣으세요'></textarea>
-          <button type="button" class="btn-full btn-sub" onclick="importDataFromText()">붙여넣은 JSON으로 복원</button>
-        </div>
-      </details>
     </div>
     <div class="modal-foot">
       <button class="btn-full btn-sub" onclick="closeModal('modal-backup')">닫기</button>
@@ -6993,10 +6985,6 @@ async function updateBackupStatusSummary() {
 
 function openBackupModal() {
   updateBackupStatusSummary();
-  const pasteEl = document.getElementById('backup-json-paste');
-  const advancedEl = document.getElementById('backup-advanced-details');
-  if (pasteEl) pasteEl.value = '';
-  if (advancedEl) advancedEl.open = false;
   openModal('modal-backup');
 }
 
@@ -7138,16 +7126,6 @@ function importDataFromFile(event) {
     event.target.value = '';
   };
   reader.readAsText(file, 'UTF-8');
-}
-
-async function importDataFromText() {
-  const pasteEl = document.getElementById('backup-json-paste');
-  if (!pasteEl) return;
-  try {
-    await restoreFromBackupJsonString(pasteEl.value);
-  } catch (err) {
-    showToast(`텍스트 복원 실패: ${err.message}`, 'error');
-  }
 }
 
 const DEFAULT_QUICK_RATES = {
