@@ -7002,7 +7002,13 @@ function openBackupModal() {
   updateBackupStatusSummary();
   const pasteEl = document.getElementById('backup-json-paste');
   const advancedEl = document.getElementById('backup-advanced-details');
+  const exportPreviewEl = document.getElementById('backup-json-export-preview');
+  const exportAreaEl = document.getElementById('backup-json-export-area');
+  const copyBtn = document.getElementById('btn-copy-backup-json');
   if (pasteEl) pasteEl.value = '';
+  if (exportPreviewEl) exportPreviewEl.value = '';
+  if (exportAreaEl) exportAreaEl.style.display = 'none';
+  if (copyBtn) copyBtn.disabled = true;
   if (advancedEl) advancedEl.open = false;
   openModal('modal-backup');
 }
