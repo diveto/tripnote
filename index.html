@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#2BCBB3">
+  <meta name="theme-color" content="#eee9df">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="TripNote">
@@ -42,10 +42,42 @@
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; -webkit-tap-highlight-color: transparent; }
 body { background: #e5e9ec; display: flex; justify-content: center; min-height: 100vh; color: var(--gray-800); }
 #app-container { width: 100%; max-width: 480px; background: var(--bg); min-height: 100vh; position: relative; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; }
-.screen { display: none; flex-direction: column; flex: 1; padding-bottom: calc(90px + var(--safe-bottom)); }
+.screen { display: none; flex-direction: column; flex: 1; padding-bottom: calc(72px + var(--safe-bottom)); }
 .screen.active { display: flex; }
 
-.home-header { background: var(--white); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--gray-200); position: sticky; top: 0; z-index: 50; }
+#screen-home { --primary: #B45E43; --primary-dark: #914832; --primary-light: #F7ECE7; --bg: #F7F4EE; --gray-800: #403B36; --gray-600: #777069; --gray-400: #A39B91; --gray-200: #E8E1D8; --gray-100: #F1ECE5; }
+#screen-home .home-header { background: #F7F4EE; padding: 15px 18px 8px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; }
+#screen-home .brand-logo { color: #B45E43; }
+#screen-home .brand-app-icon { box-shadow: 0 2px 6px rgba(180,94,67,0.18); }
+#screen-home .btn-icon-primary { background: #B45E43; border-color: #B45E43; border-radius: 18px; padding: 8px 13px; }
+#screen-home .btn-icon-sub { background: transparent; border-color: #DED6CC; border-radius: 18px; padding: 8px 11px; }
+#screen-home .home-content { padding: 12px 18px 34px; gap: 16px; }
+#screen-home .hero-trip-card { height: 184px; border-radius: 20px; padding: 18px; box-shadow: 0 8px 22px rgba(73,55,42,0.12); }
+#screen-home .hero-dday-badge { background: #B45E43; border-radius: 8px; }
+#screen-home .hero-city-badge { border-radius: 8px; }
+#screen-home .hero-title { font-size: 21px; letter-spacing: -0.4px; }
+#screen-home .hero-go-btn { background: #B45E43; border-radius: 9px; right: 16px; bottom: 16px; }
+#screen-home .quick-bar { gap: 8px; }
+#screen-home .quick-item { background: #FBF9F5; padding: 12px 13px; border-radius: 14px; border: 1px solid #E8E1D8; box-shadow: none; gap: 9px; }
+#screen-home .quick-icon { color: #B45E43; }
+#screen-home .quick-text h4 { font-size: 12.5px; }
+#screen-home .quick-text p { color: #918980; }
+#screen-home .trip-section-header { margin-top: 2px; }
+#screen-home .trip-section-header h3 { font-size: 17px; letter-spacing: -0.3px; }
+#screen-home .tab-pill { background: #EEE9E1; color: #777069; }
+#screen-home .tab-pill.active { background: #403B36; color: #fff; }
+#screen-home .trip-list { gap: 10px; }
+#screen-home .trip-card { height: 98px; border-radius: 15px; border-color: #E8E1D8; box-shadow: 0 2px 8px rgba(73,55,42,0.05); }
+#screen-home .trip-card-thumb { width: 102px; }
+#screen-home .trip-card-body { padding: 10px 12px; }
+#screen-home .trip-card-city { color: #B45E43; }
+#screen-home .trip-card-title { font-size: 14px; }
+#screen-home .btn-trip-del { color: #A39B91; }
+#screen-home .home-add-trip-card { display: none; }
+#screen-home.empty-home .trip-section-header,
+#screen-home.empty-home #trip-list-container { display: none; }
+#screen-home .empty-state { background: #FBF9F5; border: 1px dashed #D8CFC4; box-shadow: none; padding: 34px 20px; }
+#screen-home .btn-create-primary { background: #B45E43; box-shadow: none; }
 .brand-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .brand-app-icon { width: 32px; height: 32px; border-radius: 9px; object-fit: cover; box-shadow: 0 2px 6px rgba(43,203,179,0.28); flex-shrink: 0; }
 .brand-logo { font-size: 20px; font-weight: 900; color: var(--primary); letter-spacing: -0.5px; white-space: nowrap; }
@@ -76,6 +108,11 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 .quick-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .quick-item { background: var(--white); padding: 14px 16px; border-radius: var(--radius-sm); border: 1px solid var(--gray-200); display: flex; align-items: center; gap: 10px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
 .quick-icon { font-size: 22px; }
+.home-action-icon { width: 14px; height: 14px; flex: 0 0 auto; vertical-align: -2px; margin-right: 5px; }
+#screen-home .quick-icon svg { width: 23px; height: 23px; stroke-width: 1.8; }
+#screen-home .empty-icon svg { width: 42px; height: 42px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#screen-home .btn-trip-del svg { width: 15px; height: 15px; display: block; }
+#screen-home .trip-card-date svg { width: 13px; height: 13px; flex: 0 0 auto; vertical-align: -2px; margin-right: 4px; }
 .quick-text h4 { font-size: 13px; font-weight: 700; color: var(--dark); }
 .quick-text p { font-size: 11px; color: var(--gray-400); margin-top: 2px; }
 
@@ -92,6 +129,8 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 .trip-card-body { padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; min-width: 0; }
 .trip-card-top { display: flex; justify-content: space-between; align-items: flex-start; }
 .trip-card-city { font-size: 11px; font-weight: 700; color: var(--primary-dark); }
+.trip-card-location-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.trip-card-year { flex: 0 0 auto; padding: 2px 6px; border-radius: 6px; background: #F1EAE3; color: #81766B; font-size: 10px; font-weight: 700; line-height: 1.35; }
 .trip-card-title { font-size: 15px; font-weight: 800; color: var(--dark); margin-top: 2px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .trip-card-meta { font-size: 12px; color: var(--gray-600); display: flex; align-items: center; gap: 8px; }
 .btn-trip-del { background: none; border: none; color: var(--gray-400); font-size: 16px; padding: 4px 6px; cursor: pointer; }
@@ -235,11 +274,11 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 .viewer-pdf-zoom-label { min-width: 48px; color: #fff; font-size: 11px; font-weight: 800; text-align: center; }
 .viewer-pdf-toolbar button.active { background: var(--primary); border-color: var(--primary); color: #073b34; }
 
-.fab-add-btn { position: fixed; bottom: calc(80px + var(--safe-bottom)); right: max(20px, calc(50vw - 220px)); width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: var(--white); border: none; font-size: 28px; font-weight: 400; box-shadow: 0 6px 20px rgba(43,203,179,0.45); cursor: pointer; z-index: 45; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; }
+.fab-add-btn { position: fixed; bottom: calc(94px + var(--safe-bottom)); right: max(20px, calc(50vw - 220px)); width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: var(--white); border: none; font-size: 28px; font-weight: 400; box-shadow: 0 6px 20px rgba(43,203,179,0.45); cursor: pointer; z-index: 45; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; }
 .fab-add-btn:active { transform: scale(0.92); }
 
-.bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; height: calc(64px + var(--safe-bottom)); padding-bottom: var(--safe-bottom); background: var(--white); border-top: 1px solid var(--gray-200); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 40; }
-.nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--gray-400); font-size: 11px; font-weight: 600; cursor: pointer; }
+.bottom-nav { position: fixed; left: 50%; bottom: calc(10px + var(--safe-bottom)); transform: translateX(-50%); width: calc(100% - 32px); max-width: 448px; height: 70px; padding: 6px; background: rgba(251,250,246,.97); border: 1px solid var(--gray-200); border-radius: 24px; box-shadow: 0 8px 26px rgba(42,38,31,.12); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); z-index: 40; }
+.nav-btn { min-width: 0; background: none; border: none; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--gray-400); font-size: 10px; font-weight: 600; cursor: pointer; }
 .nav-btn.active { color: var(--primary); font-weight: 800; }
 .nav-icon { font-size: 20px; }
 
@@ -279,7 +318,10 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 .category-chooser-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .category-choice-card { background: var(--gray-100); border: 1.5px solid var(--gray-200); border-radius: 16px; padding: 18px 14px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; cursor: pointer; transition: all 0.15s; }
 .category-choice-card:active { transform: scale(0.97); background: var(--primary-light); border-color: var(--primary); }
-.category-choice-icon { font-size: 30px; margin-bottom: 2px; }
+.category-choice-icon { width: 34px; height: 34px; margin-bottom: 2px; color: #626b62; display: flex; align-items: center; justify-content: center; }
+.category-choice-icon svg { width: 30px; height: 30px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.category-icon-inline { width: 14px; height: 14px; display: inline-block; vertical-align: -4px; margin-right: 5px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.cat-tag-pill { display: inline-flex; align-items: center; gap: 1px; }
 .category-choice-title { font-size: 15px; font-weight: 800; color: var(--dark); }
 .category-choice-desc { font-size: 11px; color: var(--gray-600); line-height: 1.3; }
 
@@ -352,11 +394,11 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 .share-scope-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
 .share-preview-box { width: 100%; min-height: 230px; padding: 12px; border-radius: 12px; border: 1px solid var(--gray-200); background: var(--gray-100); font-size: 13px; line-height: 1.55; color: var(--dark); resize: vertical; }
 
-#toast-container { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 300; display: flex; flex-direction: column; gap: 8px; pointer-events: none; width: 90%; max-width: 400px; }
-.toast { background: rgba(34, 34, 34, 0.92); color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; box-shadow: var(--shadow-lg); text-align: center; animation: fadeInOut 2.8s forwards; backdrop-filter: blur(4px); }
-.toast.toast-error { background: rgba(220, 38, 38, 0.94); }
-.toast.toast-success { background: rgba(24, 150, 130, 0.95); }
-@keyframes fadeInOut { 0% { opacity: 0; transform: translateY(-10px); } 12% { opacity: 1; transform: translateY(0); } 88% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-10px); } }
+#toast-container { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 300; display: flex; flex-direction: column; gap: 8px; pointer-events: none; width: calc(100% - 32px); max-width: 420px; }
+.toast { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 13px 18px; border: 1px solid #E8E1D8; border-left: 4px solid #B45E43; border-radius: 15px; background: rgba(251, 249, 245, 0.97); color: #403B36; font-size: 13px; line-height: 1.45; font-weight: 650; letter-spacing: -0.15px; box-shadow: 0 8px 24px rgba(73,55,42,0.12); text-align: center; backdrop-filter: blur(10px); animation: toastInOut 3.2s ease forwards; }
+.toast.toast-success { border-left-color: #6E927B; }
+.toast.toast-error { border-left-color: #C66B61; }
+@keyframes toastInOut { 0% { opacity: 0; transform: translateY(-8px); } 10%, 86% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-5px); } }
 
 #print-overview-container { display: none; }
 .print-day-section { margin-bottom: 18px; page-break-inside: avoid; break-inside: avoid; border: 1px solid #d1d5db; border-radius: 12px; padding: 12px 14px; background: #ffffff; }
@@ -366,7 +408,8 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 .print-item-num { width: 20px; height: 20px; border-radius: 50%; background: #22a894; color: #ffffff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
 .print-item-memo-dot { width: 20px; text-align: center; font-size: 13px; flex-shrink: 0; margin-top: 1px; }
 .print-item-body { flex: 1; min-width: 0; }
-.print-item-title { font-size: 13.5px; font-weight: 800; color: #111827; }
+.print-item-title { font-size: 13.5px; font-weight: 800; color: #111827; display: flex; align-items: center; gap: 3px; }
+.print-item-title .category-icon-inline { width: 17px; height: 17px; margin-right: 2px; vertical-align: middle; }
 .print-item-meta { font-size: 11.5px; color: #4b5563; margin-top: 2px; }
 .print-item-note { font-size: 11.5px; color: #1f2937; background: #f9fafb; border-left: 2.5px solid #9ca3af; padding: 4px 8px; margin-top: 4px; border-radius: 4px; white-space: pre-wrap; }
 
@@ -382,7 +425,720 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
   #print-overview-container { display: block !important; }
   .detail-hero { height: 150px !important; border-radius: 12px; margin-bottom: 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
-  </style>
+  
+/* ================= TripNote Editorial Home Redesign ================= */
+#screen-home {
+  --home-ink: #202923;
+  --home-muted: #777d76;
+  --home-paper: #f7f5ef;
+  --home-line: #e5e1d8;
+  --home-accent: #b45e43;
+  background: var(--home-paper);
+  color: var(--home-ink);
+}
+#screen-home {
+  padding-bottom: 0;
+}
+#screen-home .home-header {
+  min-height: 56px;
+  padding: 9px 18px;
+  background: var(--home-paper);
+  border: 0;
+  border-bottom: 1px solid var(--home-line);
+  box-shadow: none;
+}
+#screen-home .brand-wrap { gap: 8px; }
+#screen-home .brand-app-icon {
+  width: 25px; height: 25px; border-radius: 6px;
+  box-shadow: none;
+}
+#screen-home .brand-logo {
+  color: var(--home-ink);
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -.7px;
+}
+#screen-home .home-actions { gap: 13px; }
+#screen-home .btn-icon-primary,
+#screen-home .btn-icon-sub {
+  min-height: 36px;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--home-ink);
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 700;
+}
+#screen-home .btn-icon-primary { color: var(--home-accent); }
+#screen-home .btn-icon-sub { color: var(--home-muted); }
+#screen-home .home-content {
+  padding: 16px 20px 8px;
+  gap: 20px;
+}
+#screen-home .pwa-install-banner {
+  background: #eeece4;
+  border: 1px solid var(--home-line);
+  border-radius: 8px;
+  box-shadow: none;
+}
+#screen-home .btn-pwa-install {
+  background: var(--home-ink);
+  border-radius: 5px;
+  box-shadow: none;
+}
+#screen-home #hero-trip-container:empty { display: none; }
+#screen-home .hero-trip-card {
+  height: 214px;
+  padding: 23px;
+  border-radius: 3px;
+  box-shadow: none;
+  background-color: #53645d;
+}
+#screen-home .hero-overlay {
+  background: linear-gradient(180deg, rgba(10,18,15,0.02) 20%, rgba(10,18,15,0.68) 100%);
+}
+#screen-home .hero-badge-row {
+  margin-bottom: 12px;
+  align-items: flex-start;
+}
+#screen-home .hero-dday-badge {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+#screen-home .hero-city-badge {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(255,255,255,.9);
+  font-size: 11px;
+  letter-spacing: .7px;
+  backdrop-filter: none;
+}
+#screen-home .hero-title {
+  max-width: 90%;
+  margin-bottom: 7px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.13;
+  letter-spacing: -.7px;
+  text-shadow: 0 2px 10px rgba(0,0,0,.22);
+}
+#screen-home .hero-dates {
+  font-size: 12px;
+  letter-spacing: .25px;
+  color: rgba(255,255,255,.88);
+}
+#screen-home .hero-go-btn {
+  right: 22px;
+  bottom: 22px;
+  padding: 0 0 4px;
+  border: 0;
+  border-bottom: 1px solid rgba(255,255,255,.75);
+  border-radius: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+#screen-home .quick-bar {
+  gap: 0;
+  border-top: 1px solid var(--home-line);
+  border-bottom: 1px solid var(--home-line);
+}
+#screen-home .quick-item {
+  min-height: 72px;
+  padding: 13px 10px;
+  gap: 11px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#screen-home .quick-item + .quick-item {
+  border-left: 1px solid var(--home-line);
+  padding-left: 16px;
+}
+#screen-home .quick-icon {
+  width: 21px;
+  height: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 21px;
+  color: var(--home-muted);
+  opacity: .9;
+}
+#screen-home .quick-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Detail screens: restrained editorial surfaces */
+#screen-detail {
+  --detail-paper: #f7f5ef;
+  --detail-ink: #202923;
+  --detail-muted: #777d76;
+  --detail-line: #e5e1d8;
+  --detail-accent: #b45e43;
+  background: var(--detail-paper);
+}
+#screen-detail .day-bar-wrapper {
+  background: #fbfaf6;
+  border-bottom-color: var(--detail-line);
+  padding: 10px 16px;
+}
+#screen-detail .day-chip {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--detail-muted);
+  font-weight: 600;
+  min-width: 64px;
+}
+#screen-detail .day-chip.active {
+  background: #eee7df;
+  border-color: #e4d8cd;
+  color: var(--detail-accent);
+}
+#screen-detail .tab-content {
+  gap: 13px;
+}
+#screen-detail #tab-budget,
+#screen-detail #tab-checklist {
+  padding-bottom: 24px;
+}
+#screen-detail #tab-timeline {
+  padding-bottom: 88px;
+}
+#screen-detail:has(#tab-map.active) {
+  padding-bottom: calc(88px + var(--safe-bottom));
+}
+#screen-detail #tab-map {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 8px;
+}
+#screen-detail #tab-map.active {
+  overflow: hidden;
+}
+#screen-detail #tab-map #map-container {
+  flex: 1;
+  min-height: 180px;
+  height: auto;
+}
+#screen-detail #tab-map #map-route-summary {
+  flex: 0 0 auto;
+  padding: 9px 12px !important;
+}
+#screen-detail .timeline-actions .left > span:first-child {
+  color: var(--detail-ink) !important;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.25px;
+}
+#screen-detail .timeline-actions .left > span:last-child {
+  color: var(--detail-muted) !important;
+}
+#screen-detail .btn-action-sm {
+  background: #fbfaf6;
+  border: 1px solid var(--detail-line);
+  border-radius: 4px;
+  box-shadow: none;
+  color: var(--detail-muted);
+  font-weight: 600;
+}
+#screen-detail .btn-action-sm.primary {
+  background: var(--detail-accent);
+  border-color: var(--detail-accent);
+  color: #fffaf5;
+}
+#screen-detail .timeline-card {
+  background: #fbfaf6;
+  border: 1px solid var(--detail-line);
+  border-radius: 5px;
+  box-shadow: none;
+}
+#screen-detail .timeline-card.memo-card {
+  background: #f1eee5;
+  border-color: #e4dfd3;
+}
+#screen-detail .timeline-card.long-pressing {
+  border-color: var(--detail-accent);
+  box-shadow: 0 5px 14px rgba(65, 52, 42, .12);
+}
+#screen-detail .timeline-node {
+  box-shadow: 0 0 0 3px var(--detail-paper);
+}
+#screen-detail .timeline-rail-top,
+#screen-detail .timeline-rail-bottom,
+#screen-detail .distance-connector-line {
+  background: #d8d3c9;
+}
+#screen-detail .distance-badge {
+  background: transparent;
+  border-color: var(--detail-line);
+  border-radius: 4px;
+  box-shadow: none;
+  color: var(--detail-muted);
+}
+
+/* Floating editorial bottom navigation */
+.bottom-nav {
+  background: rgba(251,250,246,.97);
+  border-color: #e7e3da;
+}
+.bottom-nav .nav-btn {
+  gap: 3px;
+  color: #92958e;
+  font-size: 9.5px;
+  font-weight: 550;
+  transition: color .15s ease, background-color .15s ease;
+}
+.bottom-nav .nav-btn.active {
+  color: var(--home-accent, #a85e48);
+  background: #eee9e1;
+  font-weight: 700;
+}
+.bottom-nav .nav-icon {
+  width: 21px;
+  height: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0;
+}
+.bottom-nav .nav-icon svg {
+  display: block;
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#screen-home .quick-text h4 {
+  color: var(--home-ink);
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: -.2px;
+}
+#screen-home .quick-text p {
+  margin-top: 4px;
+  color: var(--home-muted);
+  font-size: 10px;
+}
+#screen-home .trip-section-header {
+  align-items: baseline;
+  margin-top: 2px;
+  gap: 12px;
+}
+#screen-home .trip-section-header h3 {
+  color: var(--home-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -.55px;
+}
+#screen-home .trip-list-tabs { gap: 12px; }
+#screen-home .tab-pill {
+  padding: 3px 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #92958e;
+  font-size: 11px;
+  font-weight: 650;
+}
+#screen-home .tab-pill.active {
+  border-bottom-color: var(--home-accent);
+  background: transparent;
+  color: var(--home-accent);
+}
+#screen-home .trip-list { gap: 13px; }
+#screen-home .trip-card {
+  height: 112px;
+  border: 1px solid var(--home-line);
+  border-radius: 3px;
+  background: #fbfaf6;
+  box-shadow: none;
+}
+#screen-home .trip-card-thumb {
+  width: 116px;
+  background-color: #d5d0c4;
+}
+#screen-home .trip-card-dday {
+  top: 8px; left: 8px;
+  padding: 3px 5px;
+  border-radius: 2px;
+  background: rgba(28,35,30,.78);
+  font-size: 9px;
+  letter-spacing: .2px;
+}
+#screen-home .trip-card-body { padding: 12px 13px; }
+#screen-home .trip-card-city {
+  color: var(--home-accent);
+  font-size: 10px;
+  letter-spacing: .45px;
+}
+#screen-home .trip-card-title {
+  margin-top: 4px;
+  color: var(--home-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -.25px;
+}
+#screen-home .trip-card-meta {
+  color: var(--home-muted);
+  font-size: 10px;
+}
+#screen-home .btn-trip-del { color: #a6a69e; }
+#screen-home .home-add-trip-card {
+  min-height: 48px;
+  padding: 12px;
+  border: 1px dashed #c9c2b5;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--home-accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+#screen-home .home-add-trip-card:active { background: #efede6; }
+#screen-home .empty-state {
+  padding: 38px 20px;
+  border: 1px dashed #c9c2b5;
+  border-radius: 3px;
+  background: transparent;
+}
+#screen-home .empty-icon { filter: grayscale(1); }
+#screen-home .empty-title {
+  color: var(--home-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px;
+  font-weight: 600;
+}
+#screen-home .empty-desc { color: var(--home-muted); }
+#screen-home .btn-create-primary {
+  border-radius: 4px;
+  background: var(--home-ink);
+  box-shadow: none;
+}
+@media (max-width: 360px) {
+  #screen-home .home-header { padding-left: 15px; padding-right: 15px; }
+  #screen-home .home-content { padding-left: 15px; padding-right: 15px; }
+  #screen-home .home-actions { gap: 9px; }
+  #screen-home .btn-icon-primary, #screen-home .btn-icon-sub { font-size: 10.5px; }
+  #screen-home .hero-trip-card { height: 200px; }
+  #screen-home .hero-title { font-size: 25px; }
+  #screen-home .trip-card-thumb { width: 100px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #screen-home .quick-item, #screen-home .trip-card,
+  #screen-home .home-add-trip-card { transition: none; }
+}
+
+  
+/* ================= TripNote Editorial Budget Redesign ================= */
+#screen-detail #tab-budget {
+  --budget-paper: #f7f5ef;
+  --budget-surface: #fbfaf6;
+  --budget-ink: #202923;
+  --budget-muted: #777d76;
+  --budget-line: #e5e1d8;
+  --budget-accent: #b45e43;
+  color: var(--budget-ink);
+}
+#screen-detail #tab-budget .budget-day-bar {
+  gap: 7px;
+  padding: 2px 0 5px;
+}
+#screen-detail #tab-budget .budget-day-pill {
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: transparent;
+  border: 1px solid var(--budget-line);
+  color: var(--budget-muted);
+  font-weight: 600;
+  box-shadow: none;
+}
+#screen-detail #tab-budget .budget-day-pill.active {
+  background: #eee9df;
+  border-color: #ded5c8;
+  color: var(--budget-accent);
+}
+#screen-detail #tab-budget .budget-summary-card {
+  padding: 17px 18px;
+  border-radius: 5px;
+  background: #eee9df;
+  border: 1px solid #e3ddd2;
+  color: var(--budget-ink);
+  box-shadow: none;
+}
+#screen-detail #tab-budget #budget-scope-label {
+  color: var(--budget-muted);
+  opacity: 1 !important;
+  letter-spacing: .1px;
+}
+#screen-detail #tab-budget .budget-krw {
+  margin: 6px 0 9px;
+  color: var(--budget-accent);
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -.8px;
+}
+#screen-detail #tab-budget .budget-meta {
+  color: var(--budget-muted);
+  opacity: 1;
+  font-size: 11px;
+}
+#screen-detail #tab-budget #budget-curr-rate {
+  color: var(--budget-accent);
+  text-decoration: none !important;
+  font-weight: 650;
+}
+#screen-detail #tab-budget .budget-stats-card {
+  padding: 14px 15px;
+  gap: 12px;
+  background: var(--budget-surface);
+  border: 1px solid var(--budget-line);
+  border-radius: 5px;
+  box-shadow: none;
+}
+#screen-detail #tab-budget .budget-stats-head {
+  color: var(--budget-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+#screen-detail #tab-budget .budget-cat-name,
+#screen-detail #tab-budget .budget-cat-amt {
+  color: var(--budget-ink);
+}
+#screen-detail #tab-budget .budget-cat-pct {
+  color: var(--budget-muted);
+}
+#screen-detail #tab-budget .budget-stacked-bar {
+  height: 7px;
+  border-radius: 2px;
+  background: #e9e5dc;
+  gap: 1px;
+}
+#screen-detail #tab-budget .budget-stacked-seg {
+  filter: saturate(.72);
+}
+#screen-detail #tab-budget #budget-list-heading {
+  color: var(--budget-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 19px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.3px;
+}
+#screen-detail #tab-budget .btn-action-sm {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 4px;
+  box-shadow: none;
+  font-weight: 600;
+}
+#screen-detail #tab-budget .btn-action-sm.primary {
+  background: var(--budget-accent);
+  border-color: var(--budget-accent);
+  color: #fffaf5;
+}
+#screen-detail #tab-budget #expense-list {
+  gap: 0 !important;
+  background: var(--budget-surface);
+  border-top: 1px solid var(--budget-line);
+}
+#screen-detail #tab-budget .budget-expense-row {
+  padding: 13px 3px;
+  border: 0;
+  border-bottom: 1px solid var(--budget-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#screen-detail #tab-budget .budget-expense-row.editable:active {
+  background: #f1eee7;
+}
+#screen-detail #tab-budget .budget-linked-tag {
+  color: #806b5e;
+  background: #f1eee7;
+  border: 1px solid #e5ded2;
+  border-radius: 3px;
+}
+#screen-detail #tab-budget .budget-day-tag {
+  color: var(--budget-accent);
+  background: #f3e9e2;
+  border-radius: 3px;
+}
+#screen-detail #tab-budget .budget-expense-row,
+#screen-detail #tab-budget .budget-expense-row * {
+  transition: color .15s ease, background-color .15s ease;
+}
+#modal-expense .modal-sheet {
+  border-radius: 8px 8px 0 0;
+}
+#modal-expense .modal-head {
+  background: #fbfaf6;
+  border-bottom-color: #e5e1d8;
+}
+#modal-expense .modal-head h3 {
+  color: #202923;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 600;
+}
+#modal-expense .modal-foot {
+  background: #fbfaf6;
+  border-top-color: #e5e1d8;
+}
+#modal-expense .btn-primary {
+  background: #b45e43;
+  border-color: #b45e43;
+}
+#modal-expense #expense-modal-preview {
+  color: #b45e43 !important;
+}
+
+
+/* ================= Action Button Tone Unification ================= */
+:root {
+  --action-accent: #b45e43;
+  --action-accent-hover: #9f5039;
+  --action-accent-soft: #f3e9e3;
+  --action-accent-line: #e4d3c9;
+  --action-muted-bg: #f1efe9;
+  --action-muted-text: #6f716b;
+  --action-muted-line: #e4e1d9;
+}
+
+/* Primary actions: save, add, apply, send */
+.btn-full.btn-primary,
+#screen-detail .btn-action-sm.primary,
+.btn-create-primary {
+  background: var(--action-accent);
+  border: 1px solid var(--action-accent);
+  color: #fffaf6;
+  box-shadow: none;
+  transition: background-color .16s ease, border-color .16s ease, transform .12s ease;
+}
+.btn-full.btn-primary:hover,
+#screen-detail .btn-action-sm.primary:hover,
+.btn-create-primary:hover {
+  background: var(--action-accent-hover);
+  border-color: var(--action-accent-hover);
+}
+.btn-full.btn-primary:active,
+#screen-detail .btn-action-sm.primary:active,
+.btn-create-primary:active {
+  background: var(--action-accent-hover);
+  transform: translateY(1px);
+}
+.btn-full.btn-primary:focus-visible,
+#screen-detail .btn-action-sm.primary:focus-visible,
+.btn-create-primary:focus-visible {
+  outline: 3px solid rgba(180, 94, 67, .22);
+  outline-offset: 2px;
+}
+
+/* Secondary actions: cancel, close, back */
+.btn-full.btn-sub {
+  background: var(--action-muted-bg);
+  border: 1px solid var(--action-muted-line);
+  color: var(--action-muted-text);
+  box-shadow: none;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+.btn-full.btn-sub:hover {
+  background: #eae7df;
+  border-color: #d8d4ca;
+  color: #50534e;
+}
+.btn-full.btn-sub:active {
+  background: #e4e0d7;
+}
+
+/* Detail schedule add FAB follows the app's terracotta primary action tone. */
+#screen-detail .fab-add-btn {
+  background: var(--action-accent, #b45e43);
+  color: #fffaf6;
+  box-shadow: 0 5px 16px rgba(180, 94, 67, .24);
+}
+#screen-detail .fab-add-btn:active {
+  background: var(--action-accent-hover, #9f5039);
+  box-shadow: 0 3px 10px rgba(180, 94, 67, .2);
+}
+
+/* Destructive confirmation: muted pastel rose, distinct but not loud. */
+#modal-confirm #btn-confirm-ok {
+  background: #f2dfdc !important;
+  border-color: #e8cbc7;
+  color: #995b56;
+  box-shadow: none;
+}
+#modal-confirm #btn-confirm-ok:hover {
+  background: #ebd2ce !important;
+  border-color: #dfbdb8;
+  color: #874d48;
+}
+#modal-confirm #btn-confirm-ok:active {
+  background: #e5c8c3 !important;
+}
+
+/* Popup consistency and mobile keyboard/scroll handling */
+.modal-sheet { max-height: min(92vh, 900px); }
+@supports (height: 100dvh) { .modal-sheet { max-height: min(92dvh, 900px); } }
+.modal-head, .modal-foot { flex-shrink: 0; }
+.modal-body { min-height: 0; overscroll-behavior: contain; }
+.modal-foot .btn-primary { background: #B45E43; color: #fff; }
+.modal-foot .btn-sub { background: #F1F1EF; color: #62645F; }
+.modal-close:focus-visible, .btn-full:focus-visible, .category-choice-card:focus-visible, .master-add-btn:focus-visible, .master-delete-btn:focus-visible { outline: 3px solid rgba(180, 94, 67, 0.24); outline-offset: 2px; }
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: #B45E43; box-shadow: 0 0 0 3px rgba(180, 94, 67, 0.14); }
+.category-choice-card:active { background: #F8EEEA; border-color: #B45E43; }
+.master-checklist-help { font-size: 13px; color: var(--gray-600); line-height: 1.5; }
+.master-checklist-add-row { display: flex; gap: 8px; align-items: stretch; margin-top: 2px; }
+.master-checklist-add-row .form-input { min-width: 0; min-height: 44px; }
+.master-add-btn { flex: 0 0 auto; min-width: 64px; padding: 0 15px; border: 0; border-radius: 10px; background: #B45E43; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+.master-checklist-list { display: flex; flex-direction: column; gap: 7px; margin-top: 4px; max-height: min(38vh, 300px); overflow-y: auto; overscroll-behavior: contain; }
+.master-checklist-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 7px 9px 7px 12px; background: #F7F6F3; border: 1px solid #ECEAE5; border-radius: 10px; }
+.master-checklist-label { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; font-size: 13px; color: var(--gray-800); cursor: pointer; line-height: 1.4; }
+.master-checklist-label input { width: 18px; height: 18px; accent-color: #B45E43; flex: 0 0 auto; }
+.master-checklist-label span { overflow-wrap: anywhere; }
+.master-delete-btn { flex: 0 0 30px; width: 30px; height: 30px; border-radius: 9px; border: 1px solid #E8CBC7; background: #F2DFDC; color: #995B56; font-size: 13px; font-weight: 700; cursor: pointer; }
+.master-checklist-empty { padding: 18px 12px; border: 1px dashed #DDD9D1; border-radius: 10px; color: var(--gray-400); font-size: 12px; text-align: center; line-height: 1.5; }
+/* Backup / restore modal */
+.backup-modal-body { gap: 14px; }
+.backup-status-summary { background: var(--primary-light); color: var(--primary-dark); padding: 12px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; line-height: 1.6; }
+.backup-section { display: flex; flex-direction: column; gap: 10px; padding: 15px; border: 1px solid var(--gray-200); border-radius: 15px; background: var(--white); }
+.backup-section-heading { display: flex; flex-direction: column; gap: 4px; }
+.backup-section-heading h4 { font-size: 16px; color: var(--dark); }
+.backup-section-heading p { font-size: 12px; color: var(--gray-600); line-height: 1.5; }
+.backup-section-kicker { color: var(--primary-dark); font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+.backup-attachment-option { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 11px; background: var(--gray-100); border: 1px solid var(--gray-200); cursor: pointer; }
+.backup-attachment-option input { width: 17px; height: 17px; accent-color: var(--primary); flex-shrink: 0; }
+.backup-attachment-option span { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--dark); }
+.backup-attachment-option small { color: var(--gray-600); font-size: 11px; font-weight: 400; }
+.backup-restore-warning { display: flex; flex-direction: column; gap: 4px; padding: 11px 12px; border-radius: 10px; background: #F7ECE7; color: #80503F; font-size: 11px; line-height: 1.5; }
+.backup-restore-warning strong { font-size: 12px; }
+.backup-file-label { font-size: 12px; font-weight: 700; color: var(--dark); }
+.backup-advanced { padding: 12px 13px; border: 1px solid var(--gray-200); border-radius: 12px; background: var(--gray-100); }
+.backup-advanced summary { color: var(--gray-800); font-size: 12px; font-weight: 700; cursor: pointer; }
+.backup-advanced-content { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; }
+.backup-advanced-content label { font-size: 12px; font-weight: 700; }
+.backup-advanced-content textarea { font-size: 12px; }
+
+</style>
 </head>
 <body>
 <div id="app-container">
@@ -396,7 +1152,7 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
       </div>
       <div class="home-actions">
         <button class="btn-icon-primary" onclick="openNewTripModal()">+ 새 여행</button>
-        <button class="btn-icon-sub" onclick="openBackupModal()">💾 백업/복원</button>
+        <button class="btn-icon-sub" onclick="openBackupModal()"><svg class="home-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v10"/><path d="m8 9 4 4 4-4"/><path d="M5 17v3h14v-3"/></svg>백업/복원</button>
       </div>
     </div>
 
@@ -409,21 +1165,34 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
             <p id="pwa-install-desc">오프라인 비행기 모드에서도 일정·지도·가계부 바로 열기</p>
           </div>
         </div>
-        <button id="btn-pwa-install" class="btn-pwa-install" onclick="triggerPwaInstall()">📲 앱 설치</button>
+        <button id="btn-pwa-install" class="btn-pwa-install" onclick="triggerPwaInstall()"><svg class="home-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>앱 설치</button>
       </div>
 
       <div id="hero-trip-container"></div>
 
       <div class="quick-bar">
         <div class="quick-item" onclick="openQuickRateModal()">
-          <div class="quick-icon">💱</div>
+          <div class="quick-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="20" height="12" x="2" y="6" rx="2"/>
+              <circle cx="12" cy="12" r="2"/>
+              <path d="M6 12h.01M18 12h.01"/>
+            </svg>
+          </div>
           <div class="quick-text">
             <h4>실시간 간이 환율</h4>
             <p>여행지 통화 즉시 계산</p>
           </div>
         </div>
         <div class="quick-item" onclick="openMasterChecklistModal()">
-          <div class="quick-icon">🧳</div>
+          <div class="quick-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="8" height="4" x="8" y="2" rx="1"/>
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+              <path d="M12 11h4M12 16h4"/>
+              <path d="M8 11h.01M8 16h.01"/>
+            </svg>
+          </div>
           <div class="quick-text">
             <h4>상시 준비물</h4>
             <p>여권, 유심, 비상약 체크</p>
@@ -432,7 +1201,7 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
       </div>
 
       <div class="trip-section-header">
-        <h3>나의 여행 일정</h3>
+        <h3>나의 여행 목록</h3>
         <div class="trip-list-tabs">
           <button class="tab-pill active" onclick="filterTripList('all', this)">전체</button>
           <button class="tab-pill" onclick="filterTripList('upcoming', this)">예정</button>
@@ -442,9 +1211,6 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
 
       <div id="trip-list-container" class="trip-list"></div>
 
-      <div class="home-add-trip-card" onclick="openNewTripModal()">
-        <span>+ 새로운 여행 일정 만들기</span>
-      </div>
     </div>
   </div>
 
@@ -549,21 +1315,25 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
     <button id="btn-fab-add" class="fab-add-btn" onclick="openCategoryChooserModal()" title="새 일정 추가">+</button>
 
     <!-- Bottom Tab Navigation -->
-    <div class="bottom-nav">
+    <div class="bottom-nav" role="navigation" aria-label="주요 메뉴">
+      <button class="nav-btn nav-home-btn" type="button" onclick="navigateToHome()" aria-label="홈으로 이동">
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
+        <span>홈</span>
+      </button>
       <button class="nav-btn active" data-tab="timeline" onclick="switchDetailTab('timeline', this)">
-        <span class="nav-icon">📅</span>
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 14h2M8 18h2"/></svg></span>
         <span>일정</span>
       </button>
       <button class="nav-btn" data-tab="map" onclick="switchDetailTab('map', this)">
-        <span class="nav-icon">🗺️</span>
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg></span>
         <span>동선지도</span>
       </button>
       <button class="nav-btn" data-tab="budget" onclick="switchDetailTab('budget', this)">
-        <span class="nav-icon">💰</span>
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/><path d="M16 15h2"/></svg></span>
         <span>가계부</span>
       </button>
       <button class="nav-btn" data-tab="checklist" onclick="switchDetailTab('checklist', this)">
-        <span class="nav-icon">✅</span>
+        <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20h12"/><path d="M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2"/><path d="M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14"/><path d="M10 6h4"/><path d="M8 20v2"/><path d="M16 20v2"/></svg></span>
         <span>준비물</span>
       </button>
     </div>
@@ -634,22 +1404,22 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
     <div class="modal-body">
       <div class="category-chooser-grid">
         <div class="category-choice-card" onclick="selectCategoryToAdd('flight')">
-          <div class="category-choice-icon">✈️</div>
+          <div class="category-choice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2"/></svg></div>
           <div class="category-choice-title">비행기</div>
           <div class="category-choice-desc">편명 조회, 출발/도착 공항 및 시각</div>
         </div>
         <div class="category-choice-card" onclick="selectCategoryToAdd('hotel')">
-          <div class="category-choice-icon">🏨</div>
+          <div class="category-choice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/></svg></div>
           <div class="category-choice-title">숙소</div>
           <div class="category-choice-desc">체크인/아웃, 숙박일수, 조식·짐보관</div>
         </div>
         <div class="category-choice-card" onclick="selectCategoryToAdd('place')">
-          <div class="category-choice-icon">📍</div>
+          <div class="category-choice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></div>
           <div class="category-choice-title">장소</div>
           <div class="category-choice-desc">관광지, 맛집, 카페, 쇼핑, 일반 장소</div>
         </div>
         <div class="category-choice-card" onclick="selectCategoryToAdd('memo')">
-          <div class="category-choice-icon">📝</div>
+          <div class="category-choice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"/><path d="M2 6h4"/><path d="M2 10h4"/><path d="M2 14h4"/><path d="M2 18h4"/><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"/></svg></div>
           <div class="category-choice-title">메모</div>
           <div class="category-choice-desc">이동 팁, 예약번호, 간단한 메모</div>
         </div>
@@ -670,11 +1440,11 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
         <label>장소 구분</label>
         <input type="hidden" id="place-subtype" value="place">
         <div class="place-type-chips" id="place-type-chips">
-          <button type="button" class="place-type-pill active" data-ptype="place" onclick="selectPlaceSubtype('place')">📍 장소</button>
-          <button type="button" class="place-type-pill" data-ptype="spot" onclick="selectPlaceSubtype('spot')">🏛️ 관광</button>
-          <button type="button" class="place-type-pill" data-ptype="food" onclick="selectPlaceSubtype('food')">🍴 맛집</button>
-          <button type="button" class="place-type-pill" data-ptype="cafe" onclick="selectPlaceSubtype('cafe')">☕ 카페</button>
-          <button type="button" class="place-type-pill" data-ptype="shopping" onclick="selectPlaceSubtype('shopping')">🛍️ 쇼핑</button>
+          <button type="button" class="place-type-pill active" data-ptype="place" onclick="selectPlaceSubtype('place')"><svg class="category-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>장소</button>
+          <button type="button" class="place-type-pill" data-ptype="spot" onclick="selectPlaceSubtype('spot')"><svg class="category-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></svg>관광</button>
+          <button type="button" class="place-type-pill" data-ptype="food" onclick="selectPlaceSubtype('food')"><svg class="category-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/></svg>맛집</button>
+          <button type="button" class="place-type-pill" data-ptype="cafe" onclick="selectPlaceSubtype('cafe')"><svg class="category-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></svg>카페</button>
+          <button type="button" class="place-type-pill" data-ptype="shopping" onclick="selectPlaceSubtype('shopping')"><svg class="category-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></svg>쇼핑</button>
         </div>
       </div>
 
@@ -931,30 +1701,38 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
       <h3>데이터 백업 및 복원</h3>
       <button class="modal-close" onclick="closeModal('modal-backup')">✕</button>
     </div>
-    <div class="modal-body">
-      <div id="backup-status-summary" style="background: var(--primary-light); color: var(--primary-dark); padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;">
+    <div class="modal-body backup-modal-body">
+      <div id="backup-status-summary" class="backup-status-summary">
         현재 저장된 데이터 확인 중...
       </div>
-      <div style="font-size: 13px; color: var(--gray-600); line-height: 1.5;">
-        작성한 여행 일정, 가계부, 준비물 및 첨부한 사진·PDF 데이터를 JSON 파일로 내보내거나 업로드하여 복원할 수 있습니다.
-      </div>
-      <label style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--dark); background: var(--gray-100); padding: 9px 12px; border-radius: 10px; border: 1px solid var(--gray-200); cursor: pointer;">
-        <input type="checkbox" id="backup-include-attachments" checked style="width: 16px; height: 16px; accent-color: var(--primary);">
-        <span>📎 첨부 사진 · PDF 바우처 데이터까지 함께 백업</span>
-      </label>
-      <div style="display: flex; flex-direction: column; gap: 8px;">
-        <button type="button" class="btn-full btn-primary" onclick="exportDataToFile()">📥 JSON 파일 내보내기 (다운로드)</button>
-        <button type="button" class="btn-full btn-sub" onclick="copyBackupJsonToClipboard()" style="border: 1px solid var(--gray-200);">📋 백업 JSON 클립보드 복사</button>
-      </div>
-      <div style="margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--gray-200);">
-        <label style="font-size: 12px; font-weight: 700; display: block;">1) JSON 파일 업로드로 복원</label>
-        <input type="file" id="backup-file-input" accept=".json,application/json,text/plain" onchange="importDataFromFile(event)" class="form-input" style="margin-top: 6px;">
-      </div>
-      <div style="margin-top: 4px;">
-        <label style="font-size: 12px; font-weight: 700; display: block;">2) JSON 텍스트 직접 붙여넣기 복원</label>
-        <textarea id="backup-json-paste" class="form-textarea" rows="3" placeholder='{"version":"1.4.0","trips":[...]} 형태의 JSON을 붙여넣으세요' style="margin-top: 6px; font-size: 12px;"></textarea>
-        <button type="button" class="btn-full btn-sub" onclick="importDataFromText()" style="margin-top: 6px; border: 1px solid var(--primary); color: var(--primary-dark);">♻️ 붙여넣은 JSON으로 복원하기</button>
-      </div>
+
+      <section class="backup-section">
+        <div class="backup-section-heading">
+          <span class="backup-section-kicker">BACKUP</span>
+          <h4>데이터 백업</h4>
+          <p>현재 여행과 준비물 데이터를 JSON 파일로 안전하게 보관합니다.</p>
+        </div>
+        <label class="backup-attachment-option">
+          <input type="checkbox" id="backup-include-attachments" checked>
+          <span><strong>첨부 사진 · PDF 포함</strong><small>일정에 연결된 첨부파일도 함께 저장합니다.</small></span>
+        </label>
+        <button type="button" class="btn-full btn-primary" onclick="exportDataToFile()">JSON 파일 내보내기</button>
+      </section>
+
+      <section class="backup-section backup-restore-section">
+        <div class="backup-section-heading">
+          <span class="backup-section-kicker">RESTORE</span>
+          <h4>백업 데이터 복원</h4>
+          <p>백업 JSON 파일을 선택해 기존 데이터를 복원합니다.</p>
+        </div>
+        <div class="backup-restore-warning">
+          <strong>복원 전 확인</strong>
+          <span>복원하면 현재 기기의 여행 데이터가 백업 파일의 내용으로 대체됩니다. 진행 전 현재 데이터도 백업해 두는 것을 권장합니다.</span>
+        </div>
+        <label class="backup-file-label" for="backup-file-input">JSON 백업 파일 선택</label>
+        <input type="file" id="backup-file-input" accept=".json,application/json,text/plain" onchange="importDataFromFile(event)" class="form-input">
+      </section>
+
     </div>
     <div class="modal-foot">
       <button class="btn-full btn-sub" onclick="closeModal('modal-backup')">닫기</button>
@@ -1010,14 +1788,12 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
       <button class="modal-close" onclick="closeModal('modal-master-checklist')">✕</button>
     </div>
     <div class="modal-body">
-      <div style="font-size: 13px; color: var(--gray-600);">
-        여행 시 매번 챙겨야 하는 필수 준비물 목록입니다. 체크된 항목을 현재 여행으로 바로 가져올 수 있습니다.
+      <p class="master-checklist-help">여행 때마다 챙길 항목을 등록해 두세요. 선택한 항목은 현재 여행 준비물에 추가됩니다.</p>
+      <div class="master-checklist-add-row">
+        <input type="text" id="new-master-item" class="form-input" placeholder="새 필수품 추가 (예: 여권 사본)" aria-label="새 상시 준비물 이름" onkeydown="if(event.key==='Enter'){event.preventDefault(); addMasterChecklistItem();}">
+        <button type="button" class="master-add-btn" onclick="addMasterChecklistItem()">추가</button>
       </div>
-      <div style="display: flex; gap: 6px; margin-top: 6px;">
-        <input type="text" id="new-master-item" class="form-input" placeholder="새 필수품 추가 (예: 여권 사본)">
-        <button class="btn-action-sm primary" onclick="addMasterChecklistItem()" style="flex-shrink: 0; padding: 0 14px;">추가</button>
-      </div>
-      <div id="master-checklist-list" style="margin-top: 10px; max-height: 240px; overflow-y: auto;"></div>
+      <div id="master-checklist-list" class="master-checklist-list" aria-live="polite"></div>
     </div>
     <div class="modal-foot">
       <button class="btn-full btn-sub" onclick="closeModal('modal-master-checklist')">닫기</button>
@@ -3848,55 +4624,82 @@ function deleteTrip(tripId) {
 function renderHomeScreen() {
   const heroContainer = document.getElementById('hero-trip-container');
   const listContainer = document.getElementById('trip-list-container');
+  const homeScreen = document.getElementById('screen-home');
   heroContainer.replaceChildren();
   listContainer.replaceChildren();
 
+  const formatHomeYearRange = (startDate, endDate) => {
+    const startYear = String(startDate || '').match(/^(\d{4})/);
+    const endYear = String(endDate || '').match(/^(\d{4})/);
+    if (!startYear || !endYear) return startYear ? startYear[1] : '';
+    return startYear[1] === endYear[1] ? startYear[1] : startYear[1] + '–' + endYear[1];
+  };
+  const formatHomeDate = (value, includeYear = false) => {
+    const match = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!match) return value || '';
+    const [, year, month, day] = match;
+    const weekday = ['일', '월', '화', '수', '목', '금', '토'][new Date(Number(year), Number(month) - 1, Number(day)).getDay()];
+    return includeYear
+      ? `${year}.${Number(month)}.${Number(day)}(${weekday})`
+      : `${Number(month)}.${Number(day)}(${weekday})`;
+  };
+
   const trips = AppData.trips || [];
+  homeScreen.classList.toggle('empty-home', trips.length === 0);
   if (trips.length === 0) {
     heroContainer.innerHTML = `
       <div class="empty-state">
-        <div class="empty-icon">✈️</div>
+        <div class="empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m17.8 19.2-1.8-8.2 3.5-3.5c1.5-1.5 2-3.5 1.5-4.5-1-.5-3 0-4.5 1.5L13 8l-8.2-1.8c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2Z"/></svg></div>
         <div class="empty-title">아직 등록된 여행이 없어요</div>
         <div class="empty-desc">새로운 여행 일정을 만들고<br>나만의 스마트 여행 수첩을 채워보세요!</div>
-        <button class="btn-create-primary" onclick="openNewTripModal()">+ 첫 여행 만들기</button>
       </div>`;
     return;
   }
 
-  const upcomingOrOngoing = trips.filter(t => getDDayText(t.startDate, t.endDate).status !== 'past');
-  const heroTrip = upcomingOrOngoing[0] || trips[0];
-  const heroDday = getDDayText(heroTrip.startDate, heroTrip.endDate);
+  const byStartDateAsc = (a, b) => String(a.startDate || '').localeCompare(String(b.startDate || ''));
+  const byStartDateDesc = (a, b) => byStartDateAsc(b, a);
+  const statusOf = t => getDDayText(t.startDate, t.endDate).status;
+  const ongoingTrips = trips.filter(t => statusOf(t) === 'ongoing').sort(byStartDateAsc);
+  const upcomingTrips = trips.filter(t => statusOf(t) === 'upcoming').sort(byStartDateAsc);
+  const pastTrips = trips.filter(t => statusOf(t) === 'past').sort(byStartDateDesc);
 
-  const heroCard = document.createElement('div');
-  heroCard.className = 'hero-trip-card';
-  applyCoverStyle(heroCard, heroTrip.coverUrl, heroTrip.city);
-  heroCard.onclick = () => navigateToDetail(heroTrip.id);
-  heroCard.innerHTML = `
-    <div class="hero-overlay"></div>
-    <div class="hero-badge-row">
-      <span class="hero-dday-badge">${escapeHtmlString(heroDday.text)}</span>
-      <span class="hero-city-badge">${escapeHtmlString(heroTrip.city || '여행지')}</span>
-    </div>
-    <div class="hero-title">${escapeHtmlString(heroTrip.title)}</div>
-    <div class="hero-dates">${escapeHtmlString(heroTrip.startDate)} ~ ${escapeHtmlString(heroTrip.endDate)}</div>
-    <button type="button" class="hero-go-btn">일정 보기 →</button>
-  `;
-  heroContainer.appendChild(heroCard);
+  // The featured trip is independent of the list filter:
+  // ongoing trip first, otherwise the nearest upcoming trip, otherwise the latest past trip.
+  const heroTrip = ongoingTrips[0] || upcomingTrips[0] || pastTrips[0] || null;
 
+  if (heroTrip) {
+    const heroDday = getDDayText(heroTrip.startDate, heroTrip.endDate);
+    const heroCard = document.createElement('div');
+    heroCard.className = 'hero-trip-card';
+    applyCoverStyle(heroCard, heroTrip.coverUrl, heroTrip.city);
+    heroCard.onclick = () => navigateToDetail(heroTrip.id);
+    heroCard.innerHTML = `
+      <div class="hero-overlay"></div>
+      <div class="hero-badge-row">
+        <span class="hero-dday-badge">${escapeHtmlString(heroDday.text)}</span>
+        <span class="hero-city-badge">${escapeHtmlString(heroTrip.city || '여행지')}</span>
+      </div>
+      <div class="hero-title">${escapeHtmlString(heroTrip.title)}</div>
+      <div class="hero-dates">${escapeHtmlString(formatHomeDate(heroTrip.startDate, true))} ~ ${escapeHtmlString(formatHomeDate(heroTrip.endDate, true))}</div>
+      <button type="button" class="hero-go-btn">일정 보기 →</button>
+    `;
+    heroContainer.appendChild(heroCard);
+  }
+
+  // Filters affect only the trip list below; the featured trip above remains unchanged.
   const filteredTrips = trips.filter(t => {
-    const st = getDDayText(t.startDate, t.endDate).status;
+    const st = statusOf(t);
     if (AppData.filter === 'upcoming') return st !== 'past';
     if (AppData.filter === 'past') return st === 'past';
     return true;
+  }).sort((a, b) => {
+    const aPast = statusOf(a) === 'past';
+    const bPast = statusOf(b) === 'past';
+    if (AppData.filter === 'all' && aPast !== bPast) return aPast ? 1 : -1;
+    return aPast ? byStartDateDesc(a, b) : byStartDateAsc(a, b);
   });
 
-  if (filteredTrips.length === 0) {
-    const emptyMsg = document.createElement('div');
-    emptyMsg.style.cssText = 'text-align: center; color: var(--gray-400); padding: 24px; font-size: 13px; background: var(--white); border-radius: 12px;';
-    emptyMsg.textContent = '해당 조건에 맞는 여행 일정이 없습니다.';
-    listContainer.appendChild(emptyMsg);
-    return;
-  }
+  if (filteredTrips.length === 0) return;
 
   filteredTrips.forEach(t => {
     const dday = getDDayText(t.startDate, t.endDate);
@@ -3921,13 +4724,13 @@ function renderHomeScreen() {
     body.innerHTML = `
       <div class="trip-card-top">
         <div style="min-width:0; flex:1;">
-          <div class="trip-card-city">${escapeHtmlString(t.city || '여행')}</div>
+          <div class="trip-card-location-row"><div class="trip-card-city">${escapeHtmlString(t.city || '여행')}</div><span class="trip-card-year">${escapeHtmlString(formatHomeYearRange(t.startDate, t.endDate))}</span></div>
           <div class="trip-card-title">${escapeHtmlString(t.title)}</div>
         </div>
-        <button type="button" class="btn-trip-del" title="여행 삭제">🗑️</button>
+        <button type="button" class="btn-trip-del" title="여행 삭제" aria-label="여행 삭제"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg></button>
       </div>
       <div class="trip-card-meta">
-        <span>📅 ${escapeHtmlString(t.startDate.slice(5))}~${escapeHtmlString(t.endDate.slice(5))}</span>
+        <span class="trip-card-date"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>${escapeHtmlString(formatHomeDate(t.startDate))} ~ ${escapeHtmlString(formatHomeDate(t.endDate))}</span>
         <span>· ${(t.days || []).length}일간 (${totalItems}개 일정)</span>
       </div>
     `;
@@ -3939,7 +4742,6 @@ function renderHomeScreen() {
     listContainer.appendChild(card);
   });
 }
-
 function renderDetailHeader() {
   const trip = getActiveTrip();
   if (!trip) return;
@@ -4283,13 +5085,21 @@ function attachLongPressAndDragToCard(cardEl, rowEl, item, itemIdx) {
   });
 }
 
-const PLACE_BADGE_LABELS = {
-  place: '📍 장소',
-  spot: '🏛️ 관광',
-  food: '🍴 맛집',
-  cafe: '☕ 카페',
-  shopping: '🛍️ 쇼핑'
+const PLACE_BADGE_LABELS = { place: '장소', spot: '관광', food: '맛집', cafe: '카페', shopping: '쇼핑' };
+
+function getCategoryIconSvg(type) {
+  const icons = {
+    "flight": "<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2\"/>",
+    "hotel": "<path d=\"M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8\"/><path d=\"M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4\"/><path d=\"M12 4v6\"/><path d=\"M2 18h20\"/>",
+    "place": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>",
+    "spot": "<path d=\"M10 18v-7\"/><path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\"/><path d=\"M14 18v-7\"/><path d=\"M18 18v-7\"/><path d=\"M3 22h18\"/><path d=\"M6 18v-7\"/>",
+    "food": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\"/><path d=\"M7 2v20\"/><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7\"/>",
+    "cafe": "<path d=\"M10 2v2\"/><path d=\"M14 2v2\"/><path d=\"M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1\"/><path d=\"M6 2v2\"/>",
+    "shopping": "<path d=\"M16 10a4 4 0 0 1-8 0\"/><path d=\"M3.103 6.034h17.794\"/><path d=\"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z\"/>",
+    "memo": "<path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"/><path d=\"M2 6h4\"/><path d=\"M2 10h4\"/><path d=\"M2 14h4\"/><path d=\"M2 18h4\"/><path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"/>"
 };
+  return '<svg class="category-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (icons[type] || icons.place) + '</svg>';
+}
 
 function renderTimeline() {
   const trip = getActiveTrip();
@@ -4401,15 +5211,11 @@ function renderTimeline() {
     const titleGroup = document.createElement('div');
     titleGroup.className = 'card-title-group';
 
-    let catTagText = '';
-    if (isMemo) catTagText = '📝 메모';
-    else if (isFlight) catTagText = '✈️ 항공';
-    else if (isHotel) catTagText = '🏨 숙소';
-    else catTagText = PLACE_BADGE_LABELS[item.cat] || '📍 장소';
-
+    const categoryType = isMemo ? 'memo' : isFlight ? 'flight' : isHotel ? 'hotel' : (item.cat || 'place');
+    const catTagText = isMemo ? '메모' : isFlight ? '항공' : isHotel ? '숙소' : (PLACE_BADGE_LABELS[item.cat] || '장소');
     const tagPill = document.createElement('span');
     tagPill.className = 'cat-tag-pill';
-    tagPill.textContent = catTagText;
+    tagPill.innerHTML = getCategoryIconSvg(categoryType) + '<span>' + catTagText + '</span>';
     titleGroup.appendChild(tagPill);
 
     const titleEl = document.createElement('div');
@@ -4771,7 +5577,7 @@ function renderPrintOverview(scope = 'all') {
 
         if (item.cat === 'memo') {
           row.innerHTML = `
-            <div class="print-item-memo-dot">📝</div>
+            <div class="print-item-memo-dot">${getCategoryIconSvg('memo')}</div>
             <div class="print-item-body">
               <div class="print-item-title">[메모] ${escapeHtmlString(item.name)}</div>
               ${item.notes ? `<div class="print-item-note">${escapeHtmlString(item.notes)}</div>` : ''}
@@ -4787,7 +5593,7 @@ function renderPrintOverview(scope = 'all') {
           row.innerHTML = `
             <div class="print-item-num">${stepNum++}</div>
             <div class="print-item-body">
-              <div class="print-item-title">✈️ ${escapeHtmlString(routeTitle)}</div>
+              <div class="print-item-title">${getCategoryIconSvg('flight')} ${escapeHtmlString(routeTitle)}</div>
               ${metaParts.length > 0 ? `<div class="print-item-meta">${escapeHtmlString(metaParts.join(' · '))}</div>` : ''}
               ${item.notes ? `<div class="print-item-note">${escapeHtmlString(item.notes)}</div>` : ''}
             </div>
@@ -4801,13 +5607,13 @@ function renderPrintOverview(scope = 'all') {
           row.innerHTML = `
             <div class="print-item-num">${stepNum++}</div>
             <div class="print-item-body">
-              <div class="print-item-title">🏨 ${escapeHtmlString(item.name)}</div>
+              <div class="print-item-title">${getCategoryIconSvg('hotel')} ${escapeHtmlString(item.name)}</div>
               <div class="print-item-meta">${escapeHtmlString(roleText)}${item.address ? ` · ${escapeHtmlString(item.address)}` : ''}</div>
               ${item.notes ? `<div class="print-item-note">${escapeHtmlString(item.notes)}</div>` : ''}
             </div>
           `;
         } else {
-          const catLabel = PLACE_BADGE_LABELS[item.cat] || '📍 장소';
+          const catLabel = PLACE_BADGE_LABELS[item.cat] || '장소';
           const metaParts = [];
           if (item.time) metaParts.push(`⏰ ${item.time}`);
           if (item.duration) metaParts.push(`체류 ${item.duration}`);
@@ -4815,7 +5621,7 @@ function renderPrintOverview(scope = 'all') {
           row.innerHTML = `
             <div class="print-item-num">${stepNum++}</div>
             <div class="print-item-body">
-              <div class="print-item-title">[${escapeHtmlString(catLabel)}] ${escapeHtmlString(item.name)}</div>
+              <div class="print-item-title">${getCategoryIconSvg(item.cat || "place")} [${escapeHtmlString(catLabel)}] ${escapeHtmlString(item.name)}</div>
               ${metaParts.length > 0 ? `<div class="print-item-meta">${escapeHtmlString(metaParts.join(' · '))}</div>` : ''}
               ${item.notes ? `<div class="print-item-note">${escapeHtmlString(item.notes)}</div>` : ''}
             </div>
@@ -5384,6 +6190,26 @@ function submitCustomRate() {
 function renderChecklist() {
   const trip = getActiveTrip();
   if (!trip) return;
+
+  // DOM을 다시 그리는 동안 현재 화면의 스크롤 위치를 보존한다.
+  const savedWindowX = window.scrollX || 0;
+  const savedWindowY = window.scrollY || 0;
+  const savedScrollPositions = Array.from(document.querySelectorAll('*'))
+    .filter(el => el.scrollTop > 0 || el.scrollLeft > 0)
+    .map(el => ({ el, top: el.scrollTop, left: el.scrollLeft }));
+
+  const restoreScroll = () => {
+    requestAnimationFrame(() => {
+      window.scrollTo(savedWindowX, savedWindowY);
+      savedScrollPositions.forEach(pos => {
+        if (pos.el && pos.el.isConnected) {
+          pos.el.scrollTop = pos.top;
+          pos.el.scrollLeft = pos.left;
+        }
+      });
+    });
+  };
+
   const container = document.getElementById('checklist-items');
   container.replaceChildren();
   const items = trip.checklist || [];
@@ -5393,6 +6219,7 @@ function renderChecklist() {
     empty.style.cssText = 'text-align: center; color: var(--gray-400); padding: 32px 16px; font-size: 13px; background: var(--white); border-radius: 12px; border: 1px dashed var(--gray-200); line-height: 1.5;';
     empty.innerHTML = '등록된 준비물이 없습니다.<br><span style="font-size: 12px;">상단의 <b>[🧳 상시 준비물]</b>에서 기본 준비물을 한 번에 담아보세요!</span>';
     container.appendChild(empty);
+    restoreScroll();
     return;
   }
 
@@ -5420,6 +6247,7 @@ function renderChecklist() {
     row.appendChild(del);
     container.appendChild(row);
   });
+  restoreScroll();
 }
 
 function toggleChecklistItem(idx) {
@@ -5431,6 +6259,7 @@ function toggleChecklistItem(idx) {
 
 function deleteChecklistItem(idx) {
   const trip = getActiveTrip();
+  if (!trip || !Array.isArray(trip.checklist) || !trip.checklist[idx]) return;
   trip.checklist.splice(idx, 1);
   saveDataToStorage();
   renderChecklist();
@@ -5469,10 +6298,17 @@ function openMasterChecklistModal() {
 function renderMasterChecklist() {
   const container = document.getElementById('master-checklist-list');
   container.replaceChildren();
+  if (!masterChecklist.length) {
+    const empty = document.createElement('p');
+    empty.className = 'master-checklist-empty';
+    empty.textContent = '등록된 상시 준비물이 없습니다. 위에서 항목을 추가해 주세요.';
+    container.appendChild(empty);
+    return;
+  }
   masterChecklist.forEach((item, idx) => {
     const row = document.createElement('div');
-    row.style.cssText = 'display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--gray-100); border-radius: 8px; margin-bottom: 6px;';
-    row.innerHTML = `<label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; flex: 1;"><input type="checkbox" class="master-item-chk" data-idx="${idx}" checked><span>${escapeHtmlString(item)}</span></label><button class="btn-micro" onclick="deleteMasterItem(${idx})">✕</button>`;
+    row.className = 'master-checklist-row';
+    row.innerHTML = `<label class="master-checklist-label"><input type="checkbox" class="master-item-chk" data-idx="${idx}" checked><span>${escapeHtmlString(item)}</span></label><button type="button" class="master-delete-btn" aria-label="${escapeHtmlString(item)} 삭제" onclick="deleteMasterItem(${idx})">✕</button>`;
     container.appendChild(row);
   });
 }
@@ -5486,30 +6322,83 @@ function deleteMasterItem(idx) {
 function addMasterChecklistItem() {
   const input = document.getElementById('new-master-item');
   const val = input.value.trim();
-  if (!val) return;
+  if (!val) {
+    showToast('준비물 이름을 입력해 주세요.', 'error');
+    input.focus();
+    return;
+  }
+  if (masterChecklist.some(item => String(item).trim().toLocaleLowerCase() === val.toLocaleLowerCase())) {
+    showToast('이미 등록된 준비물입니다.', 'error');
+    input.focus();
+    return;
+  }
   masterChecklist.push(val);
   input.value = '';
   syncAllInputClearButtons();
   saveDataToStorage();
   renderMasterChecklist();
+  input.focus();
+  showToast('상시 준비물이 추가되었습니다.', 'success');
+}
+
+function getMasterChecklistTargetTrip() {
+  const detailScreen = document.getElementById('screen-detail');
+  if (detailScreen && detailScreen.classList.contains('active')) {
+    return getActiveTrip();
+  }
+
+  const trips = Array.isArray(AppData.trips) ? AppData.trips : [];
+  if (!trips.length) return null;
+
+  // 홈 화면에서는 진행 중인 여행을 우선하고, 없으면 가장 가까운 예정 여행을 선택한다.
+  const ongoing = trips
+    .filter(t => getDDayText(t.startDate, t.endDate).status === 'ongoing')
+    .sort((a, b) => String(a.startDate || '').localeCompare(String(b.startDate || '')));
+  if (ongoing.length) return ongoing[0];
+
+  const upcoming = trips
+    .filter(t => getDDayText(t.startDate, t.endDate).status === 'upcoming')
+    .sort((a, b) => String(a.startDate || '').localeCompare(String(b.startDate || '')));
+  if (upcoming.length) return upcoming[0];
+
+  // 진행 중/예정 여행이 없으면 기존 선택 여행, 그마저 없으면 가장 최근 여행을 사용한다.
+  return trips.find(t => t.id === AppData.activeTripId)
+    || [...trips].sort((a, b) => String(b.startDate || '').localeCompare(String(a.startDate || '')))[0];
 }
 
 function importSelectedMasterToTrip() {
-  const trip = getActiveTrip();
+  const trip = getMasterChecklistTargetTrip();
   if (!trip) {
-    showToast('먼저 여행 일정을 생성하거나 선택해 주세요.', 'error');
+    showToast('먼저 여행 일정을 생성해 주세요.', 'error');
     return;
   }
-  if (!trip.checklist) trip.checklist = [];
+
+  AppData.activeTripId = trip.id;
+  if (!Array.isArray(trip.checklist)) trip.checklist = [];
+
   const checked = document.querySelectorAll('.master-item-chk:checked');
+  let addedCount = 0;
   checked.forEach(c => {
     const item = masterChecklist[parseInt(c.dataset.idx, 10)];
-    if (item && !trip.checklist.some(x => x.text === item)) trip.checklist.push({ text: item, done: false });
+    if (item && !trip.checklist.some(x => x.text === item)) {
+      trip.checklist.push({ text: item, done: false });
+      addedCount++;
+    }
   });
+
   saveDataToStorage();
   closeModal('modal-master-checklist');
-  if (AppData.activeTab === 'checklist') renderChecklist();
-  showToast('상시 준비물이 여행에 추가되었습니다.', 'success');
+
+  const detailScreen = document.getElementById('screen-detail');
+  if (detailScreen && detailScreen.classList.contains('active') && AppData.activeTab === 'checklist') {
+    renderChecklist();
+  }
+
+  if (addedCount > 0) {
+    showToast((trip.title || trip.city || '선택한 여행') + '에 준비물 ' + addedCount + '개를 추가했습니다.', 'success');
+  } else {
+    showToast('선택한 준비물이 이미 모두 등록되어 있습니다.', 'info');
+  }
 }
 
 function switchDetailTab(tabName, btn) {
@@ -5539,13 +6428,31 @@ function switchDetailTab(tabName, btn) {
 }
 
 /* ================= Modal & Category Management ================= */
-function openModal(id) {
+function openModal(id, replaceModalId = null) {
   const el = document.getElementById(id);
   if (!el) return;
-  if (!el.classList.contains('active')) {
+
+  if (replaceModalId) {
+    const previous = document.getElementById(replaceModalId);
+    if (previous && previous.classList.contains('active') && !el.classList.contains('active')) {
+      // 모달 간 이동은 history 항목을 추가하지 않고 현재 항목을 교체한다.
+      // Android PWA에서 첫 탭에 뒤로가기와 새 모달 열기가 경합하는 현상을 방지한다.
+      history.replaceState(
+        { ...(history.state || {}), tripNoteModal: id },
+        '',
+        location.href
+      );
+      previous.classList.remove('active');
+      el.classList.add('active');
+    } else if (!el.classList.contains('active')) {
+      pushTripNoteHistoryState({ tripNoteModal: id });
+      el.classList.add('active');
+    }
+  } else if (!el.classList.contains('active')) {
     pushTripNoteHistoryState({ tripNoteModal: id });
     el.classList.add('active');
   }
+
   syncAllInputClearButtons();
 }
 
@@ -5852,15 +6759,14 @@ function openCategoryChooserModal() {
 }
 
 function selectCategoryToAdd(cat) {
-  closeModal('modal-choose-category');
-  openItemModal(cat);
+  openItemModal(cat, 'modal-choose-category');
 }
 
 const CATEGORY_MODAL_TITLES = {
-  flight: { add: '✈️ 비행기 일정 추가', edit: '✈️ 비행기 일정 수정' },
-  hotel: { add: '🏨 숙소 일정 추가', edit: '🏨 숙소 일정 수정' },
-  place: { add: '📍 장소 일정 추가', edit: '📍 장소 일정 수정' },
-  memo: { add: '📝 메모 추가', edit: '📝 메모 수정' }
+  flight: { add: '비행기 일정 추가', edit: '비행기 일정 수정' },
+  hotel: { add: '숙소 일정 추가', edit: '숙소 일정 수정' },
+  place: { add: '장소 일정 추가', edit: '장소 일정 수정' },
+  memo: { add: '메모 추가', edit: '메모 수정' }
 };
 
 function selectPlaceSubtype(subtype) {
@@ -5949,7 +6855,7 @@ function restoreCategoryDraft(cat) {
   syncAllInputClearButtons();
 }
 
-function openItemModal(mode) {
+function openItemModal(mode, replaceModalId = null) {
   AppData.editingItemId = null;
   categoryDrafts = createEmptyCategoryDrafts();
   currentDraftAttachments = [];
@@ -5957,7 +6863,7 @@ function openItemModal(mode) {
   const startCat = CATEGORY_MODAL_TITLES[mode] ? mode : 'place';
   document.getElementById('modal-item-title').textContent = CATEGORY_MODAL_TITLES[startCat].add;
   applyCategoryForm(startCat);
-  openModal('modal-item');
+  openModal('modal-item', replaceModalId);
   if (startCat !== 'memo') initUnifiedLocationMap();
 }
 
@@ -6091,19 +6997,26 @@ async function updateBackupStatusSummary() {
   if (!el) return;
   const trips = AppData.trips || [];
   let totalItems = 0;
+  const referencedIds = new Set();
   trips.forEach(t => {
     if (Array.isArray(t.days)) {
-      t.days.forEach(d => { totalItems += Array.isArray(d.items) ? d.items.length : 0; });
+      t.days.forEach(d => {
+        (Array.isArray(d.items) ? d.items : []).forEach(item => {
+          totalItems++;
+          (Array.isArray(item.attachments) ? item.attachments : []).forEach(att => {
+            if (att && att.id) referencedIds.add(att.id);
+          });
+        });
+      });
     }
   });
   const allAtts = await getAllAttachmentRecordsFromIdb();
-  el.textContent = `📊 현재 데이터: 여행 ${trips.length}개 · 세부 일정 ${totalItems}개 · 첨부파일 ${allAtts.length}개 · 상시 준비물 ${(masterChecklist || []).length}개`;
+  const backupAttachmentCount = allAtts.filter(rec => rec && referencedIds.has(rec.id)).length;
+  el.textContent = `현재 데이터 · 여행 ${trips.length}개 · 세부 일정 ${totalItems}개 · 백업 대상 첨부파일 ${backupAttachmentCount}개 · 상시 준비물 ${(masterChecklist || []).length}개`;
 }
 
 function openBackupModal() {
   updateBackupStatusSummary();
-  const pasteEl = document.getElementById('backup-json-paste');
-  if (pasteEl) pasteEl.value = '';
   openModal('modal-backup');
 }
 
@@ -6132,36 +7045,6 @@ async function exportDataToFile() {
   }
 }
 
-async function copyBackupJsonToClipboard() {
-  try {
-    const includeAtt = document.getElementById('backup-include-attachments')?.checked !== false;
-    const payload = await buildBackupPayload(includeAtt);
-    const jsonString = JSON.stringify(payload, null, 2);
-    const ta = document.createElement('textarea');
-    ta.value = jsonString;
-    ta.style.position = 'fixed';
-    ta.style.left = '-9999px';
-    document.body.appendChild(ta);
-    ta.focus();
-    ta.select();
-    const copied = document.execCommand('copy');
-    ta.remove();
-
-    if (copied) {
-      showToast('📋 전체 백업 JSON이 클립보드에 복사되었습니다!', 'success');
-    } else {
-      const pasteEl = document.getElementById('backup-json-paste');
-      if (pasteEl) {
-        pasteEl.value = jsonString;
-        syncAllInputClearButtons();
-      }
-      showToast('자동 복사가 제한되어 아래 입력칸에 JSON을 표시했습니다.', 'info');
-    }
-  } catch (err) {
-    showToast(`복사 실패: ${err.message}`, 'error');
-  }
-}
-
 function validateTripObject(t) {
   if (!t || typeof t !== 'object') return false;
   if (!t.id || typeof t.title !== 'string' || !t.startDate || !t.endDate || !Array.isArray(t.days)) return false;
@@ -6187,12 +7070,19 @@ function normalizeImportedTrip(t) {
 
 async function applyBackupImport(imported) {
   let restoredAttCount = 0;
-  if (Array.isArray(imported.attachments)) {
-    for (const rec of imported.attachments) {
-      if (rec && rec.id && rec.dataUrl) {
-        const ok = await saveAttachmentRecordToIdb(rec);
-        if (ok) restoredAttCount++;
-      }
+  let failedAttCount = 0;
+  const importedAttachments = Array.isArray(imported.attachments) ? imported.attachments : [];
+  for (const rec of importedAttachments) {
+    if (!rec || !rec.id || !rec.dataUrl) {
+      failedAttCount++;
+      continue;
+    }
+    try {
+      const ok = await saveAttachmentRecordToIdb(rec);
+      if (ok) restoredAttCount++;
+      else failedAttCount++;
+    } catch (err) {
+      failedAttCount++;
     }
   }
 
@@ -6209,8 +7099,12 @@ async function applyBackupImport(imported) {
 
   let restoredItems = 0;
   AppData.trips.forEach(t => t.days.forEach(d => { restoredItems += (d.items ? d.items.length : 0); }));
-  const attNotice = restoredAttCount > 0 ? `, 첨부파일 ${restoredAttCount}개` : '';
-  showToast(`🎉 복원 완료! 여행 ${AppData.trips.length}개(일정 ${restoredItems}개${attNotice})가 복구되었습니다.`, 'success');
+  let message = `복원 완료! 여행 ${AppData.trips.length}개 · 세부 일정 ${restoredItems}개`;
+  if (importedAttachments.length > 0) {
+    message += ` · 첨부파일 ${restoredAttCount}/${importedAttachments.length}개 복원`;
+    if (failedAttCount > 0) message += ` (실패 ${failedAttCount}개)`;
+  }
+  showToast(message, failedAttCount > 0 ? 'error' : 'success');
 }
 
 async function restoreFromBackupJsonString(rawText) {
@@ -6264,16 +7158,6 @@ function importDataFromFile(event) {
     event.target.value = '';
   };
   reader.readAsText(file, 'UTF-8');
-}
-
-async function importDataFromText() {
-  const pasteEl = document.getElementById('backup-json-paste');
-  if (!pasteEl) return;
-  try {
-    await restoreFromBackupJsonString(pasteEl.value);
-  } catch (err) {
-    showToast(`텍스트 복원 실패: ${err.message}`, 'error');
-  }
 }
 
 const DEFAULT_QUICK_RATES = {
@@ -6466,13 +7350,18 @@ function calcDistance(lat1, lon1, lat2, lon2) {
 function showToast(message, type = 'info') {
   const container = document.getElementById('toast-container');
   if (!container) return;
+
+  // 연속 호출로 성공·실패 토스트가 겹치지 않도록 기존 메시지를 교체한다.
+  container.replaceChildren();
   const toast = document.createElement('div');
   toast.className = `toast ${type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : ''}`;
+  toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+  toast.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
   toast.textContent = message;
   container.appendChild(toast);
   setTimeout(() => {
-    if (toast.parentNode) toast.parentNode.removeChild(toast);
-  }, 2900);
+    if (toast.parentNode === container) container.removeChild(toast);
+  }, 3200);
 }
 
 function loadDataFromStorage() {
