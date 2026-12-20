@@ -3251,7 +3251,7 @@ async function lookupFlightSchedule() {
 }
 
 /* ================= Offline Attachments Storage & Viewer ================= */
-async async function saveAttachmentRecordToIdb(record) {
+async function saveAttachmentRecordToIdb(record) {
   if (!record || typeof record.id !== 'string' || !/^att_[a-zA-Z0-9_-]+$/.test(record.id) ||
       typeof record.dataUrl !== 'string' || !/^data:[\w.+-]+\/[\w.+-]+;base64,/.test(record.dataUrl)) return false;
   try {
