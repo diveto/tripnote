@@ -1247,7 +1247,8 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
   color: #777d76;
 }
 #modal-item.memo-mode .modal-foot .btn-primary {
-  background: #34483d;
+  background: var(--action-accent, #b45e43);
+  border: 1px solid var(--action-accent, #b45e43);
   color: #fffefa;
 }
 .attach-generic-badge { background: #efeee9; color: #626a62; }
@@ -1745,11 +1746,10 @@ body { background: #e5e9ec; display: flex; justify-content: center; min-height: 
       </div>
 
       <div class="form-group">
-        <label>📎 사진 · PDF · 메모 파일 첨부</label>
         <input type="file" id="item-attachment-input" accept="*/*" multiple style="display:none;" onchange="handleItemAttachmentFiles(event)">
         <div class="attach-toolbar">
           <button type="button" class="btn-attach-pick" onclick="document.getElementById('item-attachment-input').click()">
-            <span>＋ 사진 · 파일 첨부</span>
+            <span>＋ 파일 첨부</span>
           </button>
         </div>
         <div id="item-attachments-preview" class="attach-preview-grid"></div>
