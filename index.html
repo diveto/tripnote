@@ -3251,17 +3251,24 @@ async function lookupFlightSchedule() {
 }
 
 /* ================= Offline Attachments Storage & Viewer ================= */
-async function saveAttachmentRecordToIdb(record) {
-  attachmentMemoryCache.set(record.id, record);
+async async function saveAttachmentRecordToIdb(record) {
+  if (!record || typeof record.id !== 'string' || !/^att_[a-zA-Z0-9_-]+$/.test(record.id) ||
+      typeof record.dataUrl !== 'string' || !/^data:[\w.+-]+\/[\w.+-]+;base64,/.test(record.dataUrl)) return false;
   try {
     const db = await openAviationIdb();
-    return new Promise((resolve) => {
+    const saved = await new Promise((resolve) => {
+      let settled = false;
+      const finish = value => { if (!settled) { settled = true; resolve(value); } };
       const tx = db.transaction('attachments', 'readwrite');
       tx.objectStore('attachments').put(record);
-      tx.oncomplete = () => resolve(true);
-      tx.onerror = () => resolve(false);
+      tx.oncomplete = () => finish(true);
+      tx.onerror = () => finish(false);
+      tx.onabort = () => finish(false);
     });
+    if (saved) attachmentMemoryCache.set(record.id, record);
+    return saved;
   } catch (e) {
+    console.error('TripNote 첨부파일 저장 실패:', e);
     return false;
   }
 }
@@ -3401,7 +3408,8 @@ async function handleItemAttachmentFiles(event) {
         dataUrl: finalDataUrl,
         createdAt: Date.now()
       };
-      await saveAttachmentRecordToIdb(record);
+      const saved = await saveAttachmentRecordToIdb(record);
+      if (!saved) throw new Error('기기에 저장하지 못했습니다. 저장 공간을 확인해 주세요.');
 
       currentDraftAttachments.push({
         id,
@@ -3429,9 +3437,20 @@ async function handleItemAttachmentFiles(event) {
   }
 }
 
+let originalDraftAttachmentIds = new Set();
+
+function cleanupUncommittedDraftAttachments() {
+  const keepIds = originalDraftAttachmentIds;
+  currentDraftAttachments.forEach(att => {
+    if (att && att.id && !keepIds.has(att.id)) deleteAttachmentRecordFromIdb(att.id);
+  });
+  currentDraftAttachments = [];
+  originalDraftAttachmentIds = new Set();
+}
+
 function removeDraftAttachment(idx) {
   const removed = currentDraftAttachments.splice(idx, 1)[0];
-  if (removed && removed.id && !AppData.editingItemId) {
+  if (removed && removed.id && !originalDraftAttachmentIds.has(removed.id)) {
     deleteAttachmentRecordFromIdb(removed.id);
   }
   renderDraftAttachmentPreviews();
@@ -4703,7 +4722,11 @@ async function submitTimelineItem() {
     syncItemLinkedExpense(trip, itemObj, targetDayIdx);
   }
 
-  saveDataToStorage();
+  if (!saveDataToStorage()) {
+    showToast('일정을 저장하지 못했습니다. 첨부파일과 입력 내용은 유지됩니다. 저장 공간을 확인해 주세요.', 'error');
+    return;
+  }
+  originalDraftAttachmentIds = new Set(currentDraftAttachments.map(a => a.id));
   closeModal('modal-item');
   renderDayChips();
   renderTimeline();
@@ -6698,6 +6721,7 @@ function closeModal(id, fromPopState = false) {
   }
   if (el) el.classList.remove('active');
   if (id === 'modal-item') {
+    cleanupUncommittedDraftAttachments();
     AppData.editingItemId = null;
     const noticeBox = document.getElementById('flight-lookup-notice');
     if (noticeBox) noticeBox.style.display = 'none';
@@ -7090,9 +7114,11 @@ function restoreCategoryDraft(cat) {
 }
 
 function openItemModal(mode, replaceModalId = null) {
+  cleanupUncommittedDraftAttachments();
   AppData.editingItemId = null;
   categoryDrafts = createEmptyCategoryDrafts();
   currentDraftAttachments = [];
+  originalDraftAttachmentIds = new Set();
   renderDraftAttachmentPreviews();
   const startCat = CATEGORY_MODAL_TITLES[mode] ? mode : 'place';
   document.getElementById('modal-item').classList.toggle('memo-mode', startCat === 'memo');
@@ -7123,9 +7149,11 @@ function openItemEditModal(itemId) {
     }
   }
 
+  cleanupUncommittedDraftAttachments();
   AppData.editingItemId = resolvedItemId;
   categoryDrafts = createEmptyCategoryDrafts();
   currentDraftAttachments = Array.isArray(item.attachments) ? item.attachments.map(a => ({ ...a })) : [];
+  originalDraftAttachmentIds = new Set(currentDraftAttachments.map(a => a.id));
   renderDraftAttachmentPreviews();
   const isPlaceSubtype = ['place', 'spot', 'food', 'cafe', 'shopping'].includes(item.cat);
   const cat = isPlaceSubtype ? 'place' : (CATEGORY_MODAL_TITLES[item.cat] ? item.cat : 'place');
@@ -7282,65 +7310,144 @@ async function exportDataToFile() {
 }
 
 function validateTripObject(t) {
-  if (!t || typeof t !== 'object') return false;
-  if (!t.id || typeof t.title !== 'string' || !t.startDate || !t.endDate || !Array.isArray(t.days)) return false;
-  return true;
+  if (!t || typeof t !== 'object' || Array.isArray(t)) return false;
+  if (typeof t.id !== 'string' || !t.id.trim() || typeof t.title !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(t.startDate || '') ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(t.endDate || '') ||
+      !Array.isArray(t.days) || t.days.length > 31) return false;
+  return t.days.every(d => d && typeof d === 'object' && !Array.isArray(d) &&
+    Array.isArray(d.items) && d.items.length <= 500);
 }
 
-function normalizeImportedTrip(t) {
-  const safeDays = t.days.map((d, idx) => ({
-    dayNum: (d && typeof d.dayNum === 'number') ? d.dayNum : (idx + 1),
-    date: (d && typeof d.date === 'string') ? d.date : addDaysToDateString(t.startDate, idx),
-    items: (d && Array.isArray(d.items)) ? d.items.filter(it => it && typeof it === 'object') : []
-  }));
+const BACKUP_TRIP_FIELDS = ['id','city','title','startDate','endDate','currency','exchangeRate','coverUrl','coverImage','coverPreset','days','expenses','checklist'];
+const BACKUP_DAY_FIELDS = ['dayNum','date','items'];
+const BACKUP_ITEM_FIELDS = ['id','cat','name','notes','attachments','date','time','duration','subtype','address','lat','lng','flightCode','depAirport','arrAirport','depTime','arrTime','depCity','arrCity','checkinDate','checkoutDate','checkin','checkout','nights','breakfast','luggage','expenseAmount','expenseCurrency','hotelGroupId','hotelRole'];
+const BACKUP_EXPENSE_FIELDS = ['id','title','amount','category','currency','dayIdx','linkedItemId','linkedHotelGroupId'];
+const BACKUP_CHECKLIST_FIELDS = ['text','done'];
+
+function pickBackupFields(value, allowedFields) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const result = {};
+  allowedFields.forEach(key => {
+    if (Object.prototype.hasOwnProperty.call(value, key)) result[key] = value[key];
+  });
+  return result;
+}
+
+function normalizeImportedAttachmentMeta(att) {
+  if (!att || typeof att !== 'object' || Array.isArray(att) ||
+      typeof att.id !== 'string' || !/^att_[a-zA-Z0-9_-]+$/.test(att.id)) return null;
   return {
-    ...t,
-    city: typeof t.city === 'string' && t.city.trim() ? t.city : '여행지',
-    currency: typeof t.currency === 'string' && t.currency.trim() ? t.currency : 'JPY',
-    exchangeRate: (typeof t.exchangeRate === 'number' && t.exchangeRate > 0) ? t.exchangeRate : 9.1,
-    days: safeDays,
-    expenses: Array.isArray(t.expenses) ? t.expenses.filter(e => e && typeof e === 'object') : [],
-    checklist: Array.isArray(t.checklist) ? t.checklist.filter(c => c && typeof c === 'object') : []
+    id: att.id,
+    kind: ['image','pdf','text','json','file'].includes(att.kind) ? att.kind : 'file',
+    name: typeof att.name === 'string' ? att.name.slice(0, 255) : '첨부파일',
+    mimeType: typeof att.mimeType === 'string' ? att.mimeType.slice(0, 120) : 'application/octet-stream'
   };
 }
 
+function normalizeImportedItem(item) {
+  const safe = pickBackupFields(item, BACKUP_ITEM_FIELDS);
+  safe.id = typeof safe.id === 'string' && safe.id ? safe.id : ('item_import_' + Math.random().toString(36).slice(2));
+  safe.cat = ['flight','hotel','memo','place','spot','food','cafe','shopping'].includes(safe.cat) ? safe.cat : 'place';
+  safe.name = typeof safe.name === 'string' ? safe.name.slice(0, 500) : '';
+  safe.notes = typeof safe.notes === 'string' ? safe.notes : '';
+  safe.attachments = Array.isArray(safe.attachments)
+    ? safe.attachments.map(normalizeImportedAttachmentMeta).filter(Boolean) : [];
+  ['lat','lng'].forEach(key => {
+    const n = Number(safe[key]);
+    safe[key] = Number.isFinite(n) && (key === 'lat' ? Math.abs(n) <= 90 : Math.abs(n) <= 180) ? n : null;
+  });
+  return safe;
+}
+
+function normalizeImportedTrip(t) {
+  const safeTrip = pickBackupFields(t, BACKUP_TRIP_FIELDS);
+  safeTrip.city = typeof safeTrip.city === 'string' && safeTrip.city.trim() ? safeTrip.city.slice(0, 200) : '여행지';
+  safeTrip.currency = typeof safeTrip.currency === 'string' && /^[A-Z]{3}$/.test(safeTrip.currency) ? safeTrip.currency : 'JPY';
+  safeTrip.exchangeRate = Number.isFinite(Number(safeTrip.exchangeRate)) && Number(safeTrip.exchangeRate) > 0 ? Number(safeTrip.exchangeRate) : 9.1;
+  safeTrip.days = (Array.isArray(t.days) ? t.days : []).map((d, idx) => {
+    const day = pickBackupFields(d, BACKUP_DAY_FIELDS);
+    return {
+      dayNum: Number.isInteger(day.dayNum) && day.dayNum > 0 ? day.dayNum : idx + 1,
+      date: typeof day.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day.date) ? day.date : addDaysToDateString(safeTrip.startDate, idx),
+      items: Array.isArray(day.items) ? day.items.filter(it => it && typeof it === 'object' && !Array.isArray(it)).map(normalizeImportedItem) : []
+    };
+  });
+  safeTrip.expenses = Array.isArray(t.expenses) ? t.expenses.filter(e => e && typeof e === 'object' && !Array.isArray(e)).map(e => pickBackupFields(e, BACKUP_EXPENSE_FIELDS)) : [];
+  safeTrip.checklist = Array.isArray(t.checklist) ? t.checklist.filter(c => c && typeof c === 'object' && !Array.isArray(c)).map(c => pickBackupFields(c, BACKUP_CHECKLIST_FIELDS)) : [];
+  return safeTrip;
+}
+
 async function applyBackupImport(imported) {
-  let restoredAttCount = 0;
-  let failedAttCount = 0;
+  const normalizedTrips = imported.trips.map(normalizeImportedTrip);
   const importedAttachments = Array.isArray(imported.attachments) ? imported.attachments : [];
-  for (const rec of importedAttachments) {
-    if (!rec || !rec.id || !rec.dataUrl) {
-      failedAttCount++;
-      continue;
+  const referencedIds = new Set();
+  normalizedTrips.forEach(t => t.days.forEach(d => d.items.forEach(it => it.attachments.forEach(a => referencedIds.add(a.id)))));
+  const recordsById = new Map();
+  importedAttachments.forEach(rec => {
+    if (!rec || typeof rec !== 'object' || typeof rec.id !== 'string' ||
+        !/^att_[a-zA-Z0-9_-]+$/.test(rec.id) || typeof rec.dataUrl !== 'string' ||
+        !/^data:[\w.+-]+\/[\w.+-]+;base64,/.test(rec.dataUrl)) {
+      throw new Error('백업 파일에 올바르지 않은 첨부파일 데이터가 포함되어 있습니다.');
     }
-    try {
-      const ok = await saveAttachmentRecordToIdb(rec);
-      if (ok) restoredAttCount++;
-      else failedAttCount++;
-    } catch (err) {
-      failedAttCount++;
-    }
+    if (referencedIds.has(rec.id)) recordsById.set(rec.id, rec);
+  });
+  for (const id of referencedIds) {
+    if (!recordsById.has(id)) throw new Error('백업 파일에서 첨부파일 데이터를 찾을 수 없습니다. 복원을 중단했습니다.');
   }
 
-  AppData.trips = imported.trips.map(normalizeImportedTrip);
-  if (Array.isArray(imported.masterChecklist)) {
-    masterChecklist = imported.masterChecklist.filter(x => typeof x === 'string' && x.trim());
+  const previousTrips = AppData.trips;
+  const previousActiveTripId = AppData.activeTripId;
+  const previousActiveDayIdx = AppData.activeDayIdx;
+  const previousChecklist = masterChecklist;
+  const previousStorage = {
+    app: localStorage.getItem('my_tripnote_app_data'),
+    checklist: localStorage.getItem('my_tripnote_master_checklist')
+  };
+  const previousAttachmentRecords = new Map();
+  let restoredAttCount = 0;
+
+  try {
+    for (const rec of recordsById.values()) {
+      previousAttachmentRecords.set(rec.id, await getAttachmentRecordFromIdb(rec.id));
+      const ok = await saveAttachmentRecordToIdb(rec);
+      if (!ok) throw new Error('첨부파일을 기기에 저장하지 못했습니다. 저장 공간과 브라우저 상태를 확인해 주세요.');
+      restoredAttCount++;
+    }
+
+    AppData.trips = normalizedTrips;
+    if (Array.isArray(imported.masterChecklist)) {
+      masterChecklist = imported.masterChecklist.filter(x => typeof x === 'string' && x.trim()).slice(0, 500);
+    }
+    AppData.activeTripId = AppData.trips[0] ? AppData.trips[0].id : null;
+    AppData.activeDayIdx = 0;
+    if (!saveDataToStorage()) throw new Error('여행 데이터 저장에 실패했습니다. 기존 데이터는 유지됩니다.');
+  } catch (err) {
+    AppData.trips = previousTrips;
+    AppData.activeTripId = previousActiveTripId;
+    AppData.activeDayIdx = previousActiveDayIdx;
+    masterChecklist = previousChecklist;
+    try {
+      if (previousStorage.app === null) localStorage.removeItem('my_tripnote_app_data');
+      else localStorage.setItem('my_tripnote_app_data', previousStorage.app);
+      if (previousStorage.checklist === null) localStorage.removeItem('my_tripnote_master_checklist');
+      else localStorage.setItem('my_tripnote_master_checklist', previousStorage.checklist);
+    } catch (rollbackError) {
+      console.error('TripNote 백업 복원 롤백 실패:', rollbackError);
+    }
+    for (const [id, oldRecord] of previousAttachmentRecords) {
+      if (oldRecord) await saveAttachmentRecordToIdb(oldRecord);
+      else await deleteAttachmentRecordFromIdb(id);
+    }
+    throw err;
   }
-  AppData.activeTripId = AppData.trips[0] ? AppData.trips[0].id : null;
-  AppData.activeDayIdx = 0;
-  saveDataToStorage();
+
   await updateBackupStatusSummary();
   closeModal('modal-backup');
   renderHomeScreen();
-
   let restoredItems = 0;
-  AppData.trips.forEach(t => t.days.forEach(d => { restoredItems += (d.items ? d.items.length : 0); }));
-  let message = `복원 완료! 여행 ${AppData.trips.length}개 · 세부 일정 ${restoredItems}개`;
-  if (importedAttachments.length > 0) {
-    message += ` · 첨부파일 ${restoredAttCount}/${importedAttachments.length}개 복원`;
-    if (failedAttCount > 0) message += ` (실패 ${failedAttCount}개)`;
-  }
-  showToast(message, failedAttCount > 0 ? 'error' : 'success');
+  AppData.trips.forEach(t => t.days.forEach(d => { restoredItems += d.items.length; }));
+  showToast(`복원 완료! 여행 ${AppData.trips.length}개 · 세부 일정 ${restoredItems}개 · 첨부파일 ${restoredAttCount}개`, 'success');
 }
 
 async function restoreFromBackupJsonString(rawText) {
