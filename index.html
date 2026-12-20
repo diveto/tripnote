@@ -3372,7 +3372,8 @@ async function handleItemAttachmentFiles(event) {
     const isPdf = mimeType === 'application/pdf' || lowerName.endsWith('.pdf');
     const isMarkdown = /\\.(md|markdown)$/i.test(lowerName) || mimeType === 'text/markdown';
     const isJson = lowerName.endsWith('.json') || mimeType === 'application/json' || mimeType === 'text/json';
-    const isImg = mimeType.startsWith('image/');
+    const isImg = ['image/jpeg','image/png','image/webp','image/gif','image/bmp'].includes(mimeType) ||
+      (!mimeType && /\.(jpe?g|png|webp|gif|bmp)$/i.test(lowerName));
     const textExtensions = /\\.(txt|text|csv|tsv|log|xml|html|htm|yaml|yml|ini|conf|css|js|ts|sql|sh|py|java|kt|gradle|properties)$/i;
     const isPlainText = mimeType.startsWith('text/') || textExtensions.test(lowerName);
     const isTextDoc = isMarkdown || isJson || isPlainText;
@@ -7380,6 +7381,9 @@ function normalizeImportedTrip(t) {
 
 async function applyBackupImport(imported) {
   const normalizedTrips = imported.trips.map(normalizeImportedTrip);
+  if (imported.attachments !== undefined && !Array.isArray(imported.attachments)) {
+    throw new Error('백업 파일의 첨부파일 목록 형식이 올바르지 않습니다.');
+  }
   const importedAttachments = Array.isArray(imported.attachments) ? imported.attachments : [];
   const referencedIds = new Set();
   normalizedTrips.forEach(t => t.days.forEach(d => d.items.forEach(it => it.attachments.forEach(a => referencedIds.add(a.id)))));
@@ -7387,13 +7391,15 @@ async function applyBackupImport(imported) {
   importedAttachments.forEach(rec => {
     if (!rec || typeof rec !== 'object' || typeof rec.id !== 'string' ||
         !/^att_[a-zA-Z0-9_-]+$/.test(rec.id) || typeof rec.dataUrl !== 'string' ||
+        rec.dataUrl.length > 28 * 1024 * 1024 ||
         !/^data:[\w.+-]+\/[\w.+-]+;base64,/.test(rec.dataUrl)) {
       throw new Error('백업 파일에 올바르지 않은 첨부파일 데이터가 포함되어 있습니다.');
     }
     if (referencedIds.has(rec.id)) recordsById.set(rec.id, rec);
   });
+  let missingAttachmentCount = 0;
   for (const id of referencedIds) {
-    if (!recordsById.has(id)) throw new Error('백업 파일에서 첨부파일 데이터를 찾을 수 없습니다. 복원을 중단했습니다.');
+    if (!recordsById.has(id) && !(await getAttachmentRecordFromIdb(id))) missingAttachmentCount++;
   }
 
   const previousTrips = AppData.trips;
@@ -7447,7 +7453,10 @@ async function applyBackupImport(imported) {
   renderHomeScreen();
   let restoredItems = 0;
   AppData.trips.forEach(t => t.days.forEach(d => { restoredItems += d.items.length; }));
-  showToast(`복원 완료! 여행 ${AppData.trips.length}개 · 세부 일정 ${restoredItems}개 · 첨부파일 ${restoredAttCount}개`, 'success');
+  const attachmentMessage = missingAttachmentCount > 0
+    ? ` · 첨부파일 ${restoredAttCount}개 복원, ${missingAttachmentCount}개는 백업에 포함되지 않음`
+    : ` · 첨부파일 ${restoredAttCount}개 복원`;
+  showToast(`복원 완료! 여행 ${AppData.trips.length}개 · 세부 일정 ${restoredItems}개${attachmentMessage}`, missingAttachmentCount > 0 ? 'info' : 'success');
 }
 
 async function restoreFromBackupJsonString(rawText) {
