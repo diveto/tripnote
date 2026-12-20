@@ -2309,6 +2309,7 @@ let AppData = {
 };
 
 let masterChecklist = [];
+let storageDataLoadError = false;
 let map = null;
 let mapMarkers = [];
 let mapPolyline = null;
@@ -3443,7 +3444,7 @@ async function renderActiveViewerAttachment() {
 
     try {
       const pdfjs = await loadPdfJs();
-      const loadingTask = pdfjs.getDocument({ data: dataUrlToUint8Array(rec.dataUrl) });
+      const loadingTask = pdfjs.getDocument({ data: dataUrlToUint8Array(rec.dataUrl), isEvalSupported: false });
       const pdfDoc = await loadingTask.promise;
       if (renderToken !== activeViewerRenderToken) {
         pdfDoc.destroy();
@@ -5101,6 +5102,13 @@ function getCategoryIconSvg(type) {
   return '<svg class="category-icon-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (icons[type] || icons.place) + '</svg>';
 }
 
+function isValidMapCoordinatePair(lat, lng) {
+  const latitude = Number(lat);
+  const longitude = Number(lng);
+  return Number.isFinite(latitude) && Number.isFinite(longitude) &&
+    latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
+}
+
 function renderTimeline() {
   const trip = getActiveTrip();
   const container = document.getElementById('timeline-list');
@@ -5139,10 +5147,22 @@ function renderTimeline() {
     const isFlight = item.cat === 'flight';
     const isHotel = item.cat === 'hotel';
 
-    if (!isMemo && item.lat && item.lng && lastGeoItem && lastGeoItem.lat && lastGeoItem.lng) {
-      const distKm = calcDistance(lastGeoItem.lat, lastGeoItem.lng, item.lat, item.lng);
+    const itemHasValidCoords = isValidMapCoordinatePair(item.lat, item.lng);
+    const previousHasValidCoords = lastGeoItem && isValidMapCoordinatePair(lastGeoItem.lat, lastGeoItem.lng);
+    if (!isMemo && itemHasValidCoords && previousHasValidCoords) {
+      const itemLat = Number(item.lat);
+      const itemLng = Number(item.lng);
+      const previousLat = Number(lastGeoItem.lat);
+      const previousLng = Number(lastGeoItem.lng);
+      const distKm = calcDistance(previousLat, previousLng, itemLat, itemLng);
       const distText = distKm < 1 ? `${Math.round(distKm * 1000)}m` : `${distKm.toFixed(1)}km`;
-      const gMapUrl = `https://www.google.com/maps/dir/?api=1&origin=${lastGeoItem.lat},${lastGeoItem.lng}&destination=${item.lat},${item.lng}&travelmode=transit`;
+      const directionsParams = new URLSearchParams({
+        api: '1',
+        origin: `${previousLat},${previousLng}`,
+        destination: `${itemLat},${itemLng}`,
+        travelmode: 'transit'
+      });
+      const gMapUrl = `https://www.google.com/maps/dir/?${directionsParams.toString()}`;
 
       const conn = document.createElement('div');
       conn.className = 'distance-connector';
@@ -5158,7 +5178,7 @@ function renderTimeline() {
       container.appendChild(conn);
     }
 
-    if (!isMemo && item.lat && item.lng) {
+    if (!isMemo && itemHasValidCoords) {
       lastGeoItem = item;
     }
 
@@ -5262,8 +5282,8 @@ function renderTimeline() {
       if (item.flightCode) chipsWrap.innerHTML += `<span class="chip chip-highlight">편명 ${escapeHtmlString(item.flightCode)}</span>`;
       if (item.expenseAmount > 0) chipsWrap.innerHTML += `<span class="chip chip-expense">💳 ${Number(item.expenseAmount).toLocaleString()} ${escapeHtmlString(itemExpCurr)}</span>`;
     } else if (isHotel) {
-      const inDateText = item.checkinDate ? `${item.checkinDate.slice(5)} ` : '';
-      const outDateText = item.checkoutDate ? `${item.checkoutDate.slice(5)} ` : '';
+      const inDateText = typeof item.checkinDate === 'string' ? `${escapeHtmlString(item.checkinDate.slice(5))} ` : '';
+      const outDateText = typeof item.checkoutDate === 'string' ? `${escapeHtmlString(item.checkoutDate.slice(5))} ` : '';
       if (item.hotelRole === 'checkout') {
         chipsWrap.innerHTML += `<span class="chip chip-hotel">체크아웃 ${outDateText}${escapeHtmlString(item.checkout || '11:00')}</span>`;
         if (item.luggage) chipsWrap.innerHTML += `<span class="chip">${escapeHtmlString(item.luggage)}</span>`;
@@ -5560,7 +5580,12 @@ function renderPrintOverview(scope = 'all') {
 
     const header = document.createElement('div');
     header.className = 'print-day-header';
-    header.innerHTML = `<span>Day ${idx + 1}${day.date ? ` (${day.date})` : ''}</span><span style="font-size:11.5px; color:#6b7280; font-weight:600;">${(day.items || []).length}개 항목</span>`;
+    const dayLabel = document.createElement('span');
+    dayLabel.textContent = `Day ${idx + 1}${typeof day.date === 'string' && day.date ? ` (${day.date})` : ''}`;
+    const itemCount = document.createElement('span');
+    itemCount.style.cssText = 'font-size:11.5px; color:#6b7280; font-weight:600;';
+    itemCount.textContent = `${Array.isArray(day.items) ? day.items.length : 0}개 항목`;
+    header.append(dayLabel, itemCount);
     section.appendChild(header);
 
     const items = day.items || [];
@@ -7365,26 +7390,38 @@ function showToast(message, type = 'info') {
 }
 
 function loadDataFromStorage() {
+  storageDataLoadError = false;
+
   try {
     const raw = localStorage.getItem('my_tripnote_app_data');
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.trips)) {
-        AppData.trips = parsed.trips;
-        AppData.activeTripId = parsed.activeTripId || (parsed.trips[0] ? parsed.trips[0].id : null);
-        AppData.activeDayIdx = parsed.activeDayIdx || 0;
-        AppData.filter = parsed.filter || 'all';
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.trips)) {
+        throw new Error('저장된 여행 데이터 형식이 올바르지 않습니다.');
       }
+      AppData.trips = parsed.trips;
+      AppData.activeTripId = parsed.activeTripId || (parsed.trips[0] ? parsed.trips[0].id : null);
+      AppData.activeDayIdx = Number.isInteger(parsed.activeDayIdx) && parsed.activeDayIdx >= 0 ? parsed.activeDayIdx : 0;
+      AppData.filter = typeof parsed.filter === 'string' ? parsed.filter : 'all';
     }
+  } catch (e) {
+    // 원본 localStorage 값은 덮어쓰거나 삭제하지 않는다.
+    storageDataLoadError = true;
+    console.error('TripNote 여행 데이터 읽기 실패:', e);
+  }
+
+  try {
     const rawMaster = localStorage.getItem('my_tripnote_master_checklist');
     if (rawMaster) {
       const parsedMaster = JSON.parse(rawMaster);
       if (Array.isArray(parsedMaster)) masterChecklist = parsedMaster;
+      else masterChecklist = [...DEFAULT_MASTER_CHECKLIST];
     } else {
       masterChecklist = [...DEFAULT_MASTER_CHECKLIST];
     }
   } catch (e) {
     masterChecklist = [...DEFAULT_MASTER_CHECKLIST];
+    console.error('TripNote 상시 준비물 데이터 읽기 실패:', e);
   }
 }
 
@@ -7459,8 +7496,14 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   loadDataFromStorage();
-  if (!AppData.trips || AppData.trips.length === 0) loadSampleTokyoTrip();
-  else renderHomeScreen();
+  if (storageDataLoadError) {
+    renderHomeScreen();
+    showToast('저장된 여행 데이터를 읽지 못했습니다. 원본 데이터 보호를 위해 샘플 여행을 자동 생성하지 않았습니다. 백업 파일로 복구해 주세요.', 'error');
+  } else if (!AppData.trips || AppData.trips.length === 0) {
+    loadSampleTokyoTrip();
+  } else {
+    renderHomeScreen();
+  }
   buildCoverPresets();
 
   openAviationIdb().then(async () => {
