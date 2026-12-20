@@ -5103,6 +5103,7 @@ function getCategoryIconSvg(type) {
 }
 
 function isValidMapCoordinatePair(lat, lng) {
+  if (lat === null || lat === undefined || lat === '' || lng === null || lng === undefined || lng === '') return false;
   const latitude = Number(lat);
   const longitude = Number(lng);
   return Number.isFinite(latitude) && Number.isFinite(longitude) &&
@@ -7396,7 +7397,8 @@ function loadDataFromStorage() {
     const raw = localStorage.getItem('my_tripnote_app_data');
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.trips)) {
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.trips) ||
+          !parsed.trips.every(trip => trip && typeof trip === 'object' && Array.isArray(trip.days))) {
         throw new Error('저장된 여행 데이터 형식이 올바르지 않습니다.');
       }
       AppData.trips = parsed.trips;
