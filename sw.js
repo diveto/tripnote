@@ -49,7 +49,7 @@ self.addEventListener('fetch', (event) => {
       caches.open(CACHE_NAME).then((cache) =>
         cache.match(event.request).then((cached) => {
           const networkFetch = fetch(event.request)
-            .then((res) => {
+            .then(async (res) => {
               if (res && (res.ok || res.type === 'opaque')) {
                 try { await cache.put(event.request, res.clone()); } catch (cacheError) {
                   console.warn('TripNote 지도 타일 캐시 실패:', cacheError);
@@ -57,7 +57,7 @@ self.addEventListener('fetch', (event) => {
               }
               return res;
             })
-            .catch(() => cached);
+            .catch(() => cached || Response.error());
           return cached || networkFetch;
         })
       )
