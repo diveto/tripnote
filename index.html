@@ -2479,13 +2479,13 @@ function loadPdfJs() {
   if (pdfJsLoadPromise) return pdfJsLoadPromise;
   pdfJsLoadPromise = new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js';
+    script.src = 'https://unpkg.com/pdfjs-dist@4.2.67/legacy/build/pdf.min.js';
     script.onload = () => {
       if (!window.pdfjsLib) {
         reject(new Error('PDF.js 라이브러리를 초기화하지 못했습니다.'));
         return;
       }
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://unpkg.com/pdfjs-dist@4.2.67/legacy/build/pdf.worker.min.js';
       resolve(window.pdfjsLib);
     };
     script.onerror = () => {
@@ -3253,7 +3253,7 @@ async function lookupFlightSchedule() {
 /* ================= Offline Attachments Storage & Viewer ================= */
 async function saveAttachmentRecordToIdb(record) {
   if (!record || typeof record.id !== 'string' || !/^att_[a-zA-Z0-9_-]+$/.test(record.id) ||
-      typeof record.dataUrl !== 'string' || !/^data:[\w.+-]+\/[\w.+-]+;base64,/.test(record.dataUrl)) return false;
+      !isSafeAttachmentDataUrl(record.dataUrl, record.mimeType)) return false;
   try {
     const db = await openAviationIdb();
     const saved = await new Promise((resolve) => {
@@ -3503,21 +3503,27 @@ function renderDraftAttachmentPreviews() {
   });
 }
 
+function isSafeAttachmentDataUrl(dataUrl, expectedMime = '') {
+  if (typeof dataUrl !== 'string' || dataUrl.length > 28 * 1024 * 1024) return false;
+  const match = dataUrl.match(/^data:([a-z0-9][a-z0-9!#$&^_.+-]*\/[a-z0-9][a-z0-9!#$&^_.+-]*);base64,([a-z0-9+/]*={0,2})$/i);
+  if (!match || !match[2] || match[2].length % 4 !== 0) return false;
+  const mime = match[1].toLowerCase();
+  const allowedMime = /^(application\/(pdf|json|octet-stream|zip|msword|vnd\.[a-z0-9.+-]+)|image\/(jpeg|png|webp|gif|bmp)|text\/(plain|markdown|csv|tab-separated-values|xml|html|css|javascript))$/i;
+  if (!allowedMime.test(mime)) return false;
+  return !expectedMime || !/^[a-z0-9.+-]+\/[a-z0-9.+-]+$/i.test(expectedMime) || mime === expectedMime.toLowerCase();
+}
+
 function dataUrlToBlobUrl(dataUrl, fallbackMime = 'application/octet-stream') {
+  if (!isSafeAttachmentDataUrl(dataUrl, fallbackMime)) return null;
   try {
     const parts = dataUrl.split(',');
-    const mimeMatch = parts[0].match(/:(.*?);/);
-    const mime = mimeMatch ? mimeMatch[1] : fallbackMime;
-    const bstr = atob(parts[1]);
-    let n = bstr.length;
-    const u8arr = new Uint8Array(n);
-    while (n--) {
-      u8arr[n] = bstr.charCodeAt(n);
-    }
-    const blob = new Blob([u8arr], { type: mime });
-    return URL.createObjectURL(blob);
+    const mime = parts[0].slice(5, parts[0].indexOf(';')).toLowerCase();
+    const binary = atob(parts[1]);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return URL.createObjectURL(new Blob([bytes], { type: mime }));
   } catch (e) {
-    return dataUrl;
+    return null;
   }
 }
 
@@ -3576,6 +3582,16 @@ async function renderActiveViewerAttachment() {
   stageEl.replaceChildren();
 
   const blobUrl = dataUrlToBlobUrl(rec.dataUrl, rec.mimeType);
+  if (!blobUrl) {
+    if (dlBtn) { dlBtn.removeAttribute('href'); dlBtn.removeAttribute('download'); }
+    const errorPanel = document.createElement('div');
+    errorPanel.className = 'viewer-file-info';
+    errorPanel.textContent = '첨부파일 형식이 올바르지 않아 열거나 다운로드할 수 없습니다.';
+    stageEl.appendChild(errorPanel);
+    showToast('안전하지 않거나 손상된 첨부파일입니다.', 'error');
+    document.getElementById('modal-attachment-viewer').classList.add('active');
+    return;
+  }
   activeViewerObjectUrl = blobUrl;
 
   if (dlBtn) {
@@ -7390,9 +7406,7 @@ async function applyBackupImport(imported) {
   const recordsById = new Map();
   importedAttachments.forEach(rec => {
     if (!rec || typeof rec !== 'object' || typeof rec.id !== 'string' ||
-        !/^att_[a-zA-Z0-9_-]+$/.test(rec.id) || typeof rec.dataUrl !== 'string' ||
-        rec.dataUrl.length > 28 * 1024 * 1024 ||
-        !/^data:[\w.+-]+\/[\w.+-]+;base64,/.test(rec.dataUrl)) {
+        !/^att_[a-zA-Z0-9_-]+$/.test(rec.id) || !isSafeAttachmentDataUrl(rec.dataUrl, rec.mimeType)) {
       throw new Error('백업 파일에 올바르지 않은 첨부파일 데이터가 포함되어 있습니다.');
     }
     if (referencedIds.has(rec.id)) recordsById.set(rec.id, rec);
